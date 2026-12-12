@@ -37,10 +37,15 @@
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.219 or newer
-- [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0.10 or newer (required)
+- [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0.10 or newer within 6.0.x (required)
 - [Sable](https://www.curseforge.com/minecraft/mc-mods/sable) 2.0.6 or newer (optional)
 
 Install on both client and server.
+
+## Good to know
+
+- Anchors on contraptions and trains always load at least a 3×3 area, so the next chunk is ready before the contraption gets there.
+- An anchor over the per-dimension limit shows "Inactive" and starts by itself once another anchor is removed or switched off.
 
 ## Links
 

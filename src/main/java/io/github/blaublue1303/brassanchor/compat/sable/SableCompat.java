@@ -90,6 +90,7 @@ public final class SableCompat {
         if (container == null) {
             return;
         }
+        boolean freed = false;
         Iterator<Map.Entry<BlockPos, Object>> it = manager.sableAnchors.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<BlockPos, Object> e = it.next();
@@ -102,9 +103,13 @@ public final class SableCompat {
                 // meldet sich ueber seinen Block-Entity selbst neu an.
                 manager.removeMoving(level, anchor.owner);
                 it.remove();
+                freed = true;
                 continue;
             }
             updateSurroundings(level, manager, ship, anchor);
+        }
+        if (freed) {
+            manager.wakeLimited();
         }
     }
 
@@ -112,7 +117,7 @@ public final class SableCompat {
         var position = ship.logicalPose().position();
         long chunk = ChunkPos.asLong(SectionPos.blockToSectionCoord(Mth.floor(position.x())),
                 SectionPos.blockToSectionCoord(Mth.floor(position.z())));
-        manager.updateMoving(level, anchor.owner, chunk, anchor.radius);
+        manager.updateMoving(level, anchor.owner, chunk, anchor.radius, true);
     }
 
     private static UUID ownerId(UUID shipId, BlockPos pos) {

@@ -22,6 +22,12 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.10**, m
 - Kein natürliches Mob-Spawning in geladenen Chunks (das macht Minecraft nur in Spielernähe), also kein Mob-Stau.
 - Beim Start werden verwaiste Tickets (z. B. nach einem Absturz) automatisch entfernt.
 
+## Gut zu wissen
+
+- Anker auf Contraptions und Zügen laden immer mindestens Radius 1 (3×3), damit der nächste Chunk schon bereit ist, bevor die Contraption ihn erreicht.
+- `maxAnchorsPerDimension` zählt stehende Anker und Anker auf Sable-Schiffen. Ein Anker über dem Limit zeigt „Inaktiv“ und springt von selbst an, sobald ein anderer Anker abgebaut oder abgeschaltet wird.
+- Beim Ändern von `maxRadius` passen sich bestehende Anker beim nächsten Laden der Welt an.
+
 ## Rezept
 
 ```
@@ -48,6 +54,18 @@ Messingbarren   Präzisionsmechanismus  Messingbarren
 ./gradlew build
 ```
 Das Jar liegt danach in `build/libs/`. Benötigt Java 21. Create ist Pflicht, Sable optional.
+
+## Vor dem Release testen
+
+Kurze Checkliste für die Testinstanz:
+
+1. Anker setzen, mit Rechtsklick Radius durchschalten, mit Schleichen + Rechtsklick Status ansehen, mit der Create-Brille anschauen.
+2. Weit weggehen (oder `/brassanchor list`): Maschinen laufen weiter, Tiere wachsen, Öfen schmelzen.
+3. Redstone-Signal anlegen: Anker geht aus, `/brassanchor list` zeigt ihn nicht mehr.
+4. Anker auf einen Zug setzen und weit fahren lassen: Der Zug fährt weiter, auch ohne Spieler in der Nähe.
+5. Welt neu laden: Anker und Zug-Anker laden wieder, im Log keine Fehler.
+6. Mit Sable/Aeronautics: Anker auf ein Schiff setzen, weggehen, Welt neu laden. Das Schiff bleibt geladen.
+7. Ohne Sable starten: Die Mod lädt ohne Fehler.
 
 ## Veröffentlichen
 
