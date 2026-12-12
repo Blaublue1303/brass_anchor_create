@@ -19,3 +19,8 @@ bin/
 # OS
 .DS_Store
 Thumbs.db
+tools/model/tex/
+tools/model/models/
+tools/model/*.png
+tools/model/*.gif
+tools/model/__pycache__/
