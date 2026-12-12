@@ -1,1 +1,1351 @@
-{ "parent": "brassanchor:block/brass_anchor" }
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "create:block/brass_casing",
+  "housing": "brassanchor:block/windlass_housing",
+  "front": "brassanchor:block/windlass_front",
+  "deck": "brassanchor:block/windlass_deck",
+  "bearing": "brassanchor:block/windlass_bearing",
+  "parts": "brassanchor:block/windlass_parts",
+  "chain": "minecraft:block/chain",
+  "axis": "create:block/axis",
+  "axis_top": "create:block/axis_top",
+  "drum": "brassanchor:block/windlass_drum",
+  "ratchet": "brassanchor:block/windlass_ratchet",
+  "flange": "brassanchor:block/windlass_flange_edge"
+ },
+ "elements": [
+  {
+   "name": "housing",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    10,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#front",
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#housing",
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#housing",
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#housing",
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#deck",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#housing",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "name": "bearing",
+   "from": [
+    0.5,
+    10,
+    5
+   ],
+   "to": [
+    2.5,
+    15,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#bearing",
+     "uv": [
+      14,
+      4,
+      16,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#bearing",
+     "uv": [
+      5,
+      4.5,
+      11,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#bearing",
+     "uv": [
+      5,
+      4.5,
+      11,
+      9.5
+     ]
+    },
+    "up": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      5,
+      2,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      5,
+      2,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "name": "bearing_foot",
+   "from": [
+    0.0,
+    10,
+    4
+   ],
+   "to": [
+    3.0,
+    11,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      14,
+      2,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      14,
+      2,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#bearing",
+     "uv": [
+      4,
+      14,
+      12,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#bearing",
+     "uv": [
+      4,
+      14,
+      12,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "bearing",
+   "from": [
+    13.5,
+    10,
+    5
+   ],
+   "to": [
+    15.5,
+    15,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#bearing",
+     "uv": [
+      14,
+      4,
+      16,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#bearing",
+     "uv": [
+      5,
+      4.5,
+      11,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#bearing",
+     "uv": [
+      5,
+      4.5,
+      11,
+      9.5
+     ]
+    },
+    "up": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      5,
+      2,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      5,
+      2,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "name": "bearing_foot",
+   "from": [
+    13.0,
+    10,
+    4
+   ],
+   "to": [
+    16.0,
+    11,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      14,
+      2,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      14,
+      2,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#bearing",
+     "uv": [
+      4,
+      14,
+      12,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#bearing",
+     "uv": [
+      4,
+      14,
+      12,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "pawl",
+   "from": [
+    11.5,
+    14.5,
+    9.5
+   ],
+   "to": [
+    13.5,
+    15.5,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     12.5,
+     15,
+     12.5
+    ]
+   }
+  },
+  {
+   "name": "chain",
+   "from": [
+    6.5,
+    10,
+    3
+   ],
+   "to": [
+    9.5,
+    13,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chain",
+     "uv": [
+      0,
+      0,
+      3,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#chain",
+     "uv": [
+      0,
+      0,
+      3,
+      3
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     11,
+     3
+    ]
+   }
+  },
+  {
+   "name": "chain",
+   "from": [
+    6.5,
+    10,
+    3
+   ],
+   "to": [
+    9.5,
+    13,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chain",
+     "uv": [
+      0,
+      0,
+      3,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#chain",
+     "uv": [
+      0,
+      0,
+      3,
+      3
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     8,
+     11,
+     3
+    ]
+   }
+  },
+  {
+   "name": "lever_base",
+   "from": [
+    12,
+    10,
+    1.5
+   ],
+   "to": [
+    15,
+    11,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "lever",
+   "from": [
+    13,
+    10.5,
+    2
+   ],
+   "to": [
+    14,
+    16,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#parts",
+     "uv": [
+      0,
+      0,
+      1,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      1,
+      0,
+      2,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      2,
+      0,
+      3,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      0,
+      0,
+      1,
+      6
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      1,
+      0,
+      2,
+      1
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      1,
+      0,
+      2,
+      1
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "x",
+    "origin": [
+     13.5,
+     10,
+     2.5
+    ]
+   }
+  },
+  {
+   "name": "lever_grip",
+   "from": [
+    12.5,
+    15,
+    1.5
+   ],
+   "to": [
+    14.5,
+    17,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "x",
+    "origin": [
+     13.5,
+     10,
+     2.5
+    ]
+   }
+  },
+  {
+   "name": "shaft",
+   "from": [
+    0,
+    10,
+    6
+   ],
+   "to": [
+    16,
+    14,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#axis",
+     "uv": [
+      0,
+      6,
+      16,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#axis",
+     "uv": [
+      0,
+      6,
+      16,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#axis_top",
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#axis_top",
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ]
+    },
+    "up": {
+     "texture": "#axis",
+     "uv": [
+      0,
+      6,
+      16,
+      10
+     ]
+    },
+    "down": {
+     "texture": "#axis",
+     "uv": [
+      0,
+      6,
+      16,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "name": "drum",
+   "from": [
+    5,
+    9.4,
+    5.4
+   ],
+   "to": [
+    11,
+    14.6,
+    10.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "name": "drum",
+   "from": [
+    5,
+    9.42,
+    5.42
+   ],
+   "to": [
+    11,
+    14.58,
+    10.58
+   ],
+   "faces": {
+    "north": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     12,
+     8
+    ]
+   }
+  },
+  {
+   "name": "drum",
+   "from": [
+    5,
+    9.44,
+    5.4399999999999995
+   ],
+   "to": [
+    11,
+    14.56,
+    10.56
+   ],
+   "faces": {
+    "north": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "x",
+    "origin": [
+     8,
+     12,
+     8
+    ]
+   }
+  },
+  {
+   "name": "drum",
+   "from": [
+    5,
+    9.46,
+    5.46
+   ],
+   "to": [
+    11,
+    14.54,
+    10.54
+   ],
+   "faces": {
+    "north": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#drum",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     12,
+     8
+    ]
+   }
+  },
+  {
+   "name": "ratchet",
+   "from": [
+    4.0,
+    8.9,
+    4.9
+   ],
+   "to": [
+    5.0,
+    15.1,
+    11.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#ratchet",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#ratchet",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "ratchet",
+   "from": [
+    4.02,
+    8.93,
+    4.93
+   ],
+   "to": [
+    4.98,
+    15.07,
+    11.07
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#ratchet",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#ratchet",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "x",
+    "origin": [
+     8,
+     12,
+     8
+    ]
+   }
+  },
+  {
+   "name": "ratchet",
+   "from": [
+    11.0,
+    8.9,
+    4.9
+   ],
+   "to": [
+    12.0,
+    15.1,
+    11.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#ratchet",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#ratchet",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "ratchet",
+   "from": [
+    11.02,
+    8.93,
+    4.93
+   ],
+   "to": [
+    11.98,
+    15.07,
+    11.07
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#ratchet",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#ratchet",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#flange",
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "x",
+    "origin": [
+     8,
+     12,
+     8
+    ]
+   }
+  }
+ ]
+}

@@ -12,6 +12,7 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.10**, m
 - **Create-Contraptions und Züge:** Ein Anker auf einem Lager, Kolben, einer Lore oder einem Zug lädt die Chunks um seine aktuelle Position und wandert mit.
 - **Sable-Schiffe:** Ein Anker auf einem Schiff hält das Schiff über Sables eigenes Lade-Ticket geladen (auch über Neustarts) und lädt zusätzlich die Umgebung im eingestellten Radius.
 - **Create-Brille:** Mit der Engineer's Goggles siehst du Status und Ladebereich.
+- **Schraubenschlüssel:** drehen und schleichend abbauen wie bei Create-Blöcken.
 - **Admin-Befehl:** `/brassanchor list` zeigt pro Dimension, wie viele Anker und Chunks aktiv sind.
 
 ## Warum er sparsam ist
@@ -28,13 +29,30 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.10**, m
 - `maxAnchorsPerDimension` zählt stehende Anker und Anker auf Sable-Schiffen. Ein Anker über dem Limit zeigt „Inaktiv“ und springt von selbst an, sobald ein anderer Anker abgebaut oder abgeschaltet wird.
 - Beim Ändern von `maxRadius` passen sich bestehende Anker beim nächsten Laden der Welt an.
 
-## Rezept
+## Aussehen
 
+Der Anker ist eine kleine **Ankerwinde aus Messing**: Gehäuse im Brass-Casing-Stil, darauf eine Kettentrommel mit Sperrrädern auf einer Create-Welle, Sperrklinke und Bremshebel. Solange er Chunks lädt, dreht sich die Trommel langsam. Per Redstone abgeschaltet klappt der Bremshebel nach vorne und die Trommel bleibt stehen. Kein Leuchten, keine Partikel.
+
+Die Vorderseite (Klüse und Hebel) zeigt beim Platzieren zum Spieler. Mit dem **Schraubenschlüssel** lässt er sich drehen, schleichend abbauen.
+
+## Herstellung
+
+Zuerst braucht man einen **Sperrklinken-Mechanismus** (Ratchet Mechanism). Zwei Wege:
+
+1. **Sequenced Assembly** (günstig): Präzisionsmechanismus, dann 2 Durchläufe aus Zahnrad einsetzen (Deployer), Kette einsetzen (Deployer), Pressen.
+2. **Mechanical Crafting** (ohne Fließband, teurer), 5×5-Raute: Präzisionsmechanismus in der Mitte, daneben links und rechts je eine Kette und außen ein Zahnrad, darüber und darunter Kette bzw. Eisennugget mit Messingblechen an den Seiten, oben und unten an der Spitze je ein Zahnrad. Das genaue Muster zeigt JEI/EMI.
+
+Daraus dann der Anker, ebenfalls auf zwei Wegen:
+
+1. **Item Application:** Sperrklinken-Mechanismus mit Rechtsklick auf ein Messinggehäuse anwenden (geht auch mit dem Deployer).
+2. **Werkbank:**
 ```
-Messingbarren   Enderauge          Messingbarren
-Obsidian        Messinggehäuse     Obsidian
-Messingbarren   Präzisionsmechanismus  Messingbarren
+Messingblech   Kette                      Messingblech
+Welle          Sperrklinken-Mechanismus   Welle
+Messingblech   Messinggehäuse             Messingblech
 ```
+
+Alle Rezepte erscheinen in JEI/EMI.
 
 ## Konfiguration
 

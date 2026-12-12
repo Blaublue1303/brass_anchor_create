@@ -1,5 +1,7 @@
 {
   "block.brassanchor.brass_anchor": "Messing-Anker",
+  "item.brassanchor.ratchet_mechanism": "Sperrklinken-Mechanismus",
+  "item.brassanchor.incomplete_ratchet_mechanism": "Unfertiger Sperrklinken-Mechanismus",
   "brassanchor.tooltip.1": "Hält Chunks geladen, inklusive Maschinen, Pflanzen und Tieren.",
   "brassanchor.tooltip.2": "Rechtsklick: Radius · Schleichen: Status · Redstone: aus. Fährt auf Zügen und Schiffen mit.",
   "brassanchor.message.radius": "Ladebereich: %1$s×%1$s Chunks (Radius %2$s)",

@@ -1,5 +1,6 @@
 package io.github.blaublue1303.brassanchor;
 
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlock;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -28,11 +29,18 @@ public final class ModContent {
                     .strength(5.0F, 1200.0F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.NETHERITE_BLOCK)
-                    .noOcclusion()
-                    .lightLevel(state -> state.getValue(BrassAnchorBlock.ACTIVE) ? 7 : 0)));
+                    .noOcclusion()));
 
     public static final DeferredItem<BlockItem> BRASS_ANCHOR_ITEM = ITEMS.register("brass_anchor",
             () -> new BlockItem(BRASS_ANCHOR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    /** Zwischenprodukt fuer das Rezept: Sperrrad, Klinke und Kette auf einem Praezisionsmechanismus. */
+    public static final DeferredItem<Item> RATCHET_MECHANISM = ITEMS.register("ratchet_mechanism",
+            () -> new Item(new Item.Properties()));
+
+    /** Halbfertiger Mechanismus waehrend der Sequenced Assembly (zeigt den Fortschrittsbalken). */
+    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_RATCHET_MECHANISM =
+            ITEMS.register("incomplete_ratchet_mechanism", () -> new SequencedAssemblyItem(new Item.Properties()));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BrassAnchorBlockEntity>> BRASS_ANCHOR_BE =

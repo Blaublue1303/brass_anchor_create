@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "SCS",
+    "KRK",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "K": {
+      "item": "create:shaft"
+    },
+    "R": {
+      "item": "brassanchor:ratchet_mechanism"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "id": "brassanchor:brass_anchor",
+    "count": 1
+  }
+}
