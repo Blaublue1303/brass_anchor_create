@@ -137,7 +137,9 @@ publishMods {
     }
     type = project.version.toString().startsWith('0.') ? BETA : STABLE
     modLoaders.add('neoforge')
-    dryRun = providers.environmentVariable('CURSEFORGE_TOKEN').getOrNull() == null
+    // Ohne Token oder ohne echte Projekt-ID nur ein Probelauf, damit nichts schiefgeht.
+    dryRun = providers.environmentVariable('CURSEFORGE_TOKEN').getOrNull() == null ||
+            (providers.gradleProperty('curseforge_project_id').getOrElse('0') in ['', '0'])
 
     curseforge {
         projectId = providers.gradleProperty('curseforge_project_id')

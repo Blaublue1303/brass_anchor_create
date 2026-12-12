@@ -21,7 +21,7 @@ CurseForge prüft neue Projekte manuell (meist wenige Stunden bis 1–2 Tage).
 
 ## 2. Erste Datei hochladen
 
-Datei: `brass-anchor-neoforge-1.21.1-0.1.0.jar` (aus `build/libs`).
+Datei: `brass-anchor-neoforge-1.21.1-0.1.0.jar`. Du bekommst sie entweder lokal mit `./gradlew build` (liegt dann in `build/libs`) oder fertig gebaut auf GitHub: Actions → letzter grüner „Build“-Lauf auf `main` → Artefakt `brass-anchor-jar`.
 
 | Feld | Wert |
 |---|---|

@@ -9,5 +9,5 @@
   "brassanchor.goggles.title": "Brass Anchor:",
   "brassanchor.goggles.ticking": "Animals, crops and machines keep running",
   "brassanchor.command.level": "%1$s: %2$s anchors, %3$s moving, %4$s on ships, %5$s chunks loaded",
-  "brassanchor.command.none": "No active chunk anchors."
+  "brassanchor.command.none": "No active brass anchors."
 }

@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -45,6 +46,8 @@ public final class AnchorManager extends SavedData {
 
     /** Anker, deren Zustand im naechsten Tick neu ausgewertet wird (nicht gespeichert). */
     private final Set<BlockPos> pending = new LinkedHashSet<>();
+    /** Anker, die wegen des Dimensions-Limits warten; werden neu geprueft, sobald Platz frei wird. */
+    private final Set<BlockPos> limited = new HashSet<>();
     /** Anker auf Sable-Schiffen; wird von {@link SableCompat} verwaltet (nicht gespeichert). */
     public final Map<BlockPos, Object> sableAnchors = new HashMap<>();
 
@@ -53,6 +56,8 @@ public final class AnchorManager extends SavedData {
         long center = Long.MIN_VALUE;
         int radius = -1;
         long lastSeen = -1;
+        /** Gehoert zu einem Anker auf einem Sable-Schiff (zaehlt dort, nicht als Contraption). */
+        boolean ship;
     }
 
     public static AnchorManager get(ServerLevel level) {
@@ -70,9 +75,21 @@ public final class AnchorManager extends SavedData {
     /** Entfernt einen Anker sofort (Block abgebaut oder in eine Contraption/ein Schiff verschoben). */
     public void remove(ServerLevel level, BlockPos pos) {
         pending.remove(pos);
+        limited.remove(pos);
+        boolean freed = statics.containsKey(pos) || sableAnchors.containsKey(pos);
         removeStatic(level, pos);
         if (BrassAnchor.isSableLoaded()) {
             SableCompat.unregister(level, this, pos);
+        }
+        if (freed) {
+            wakeLimited();
+        }
+    }
+
+    /** Ein Platz im Dimensions-Limit ist frei geworden: wartende Anker beim naechsten Tick neu pruefen. */
+    public void wakeLimited() {
+        if (!limited.isEmpty()) {
+            pending.addAll(limited);
         }
     }
 
@@ -96,6 +113,10 @@ public final class AnchorManager extends SavedData {
         BlockPos[] todo = pending.toArray(new BlockPos[0]);
         pending.clear();
         for (BlockPos pos : todo) {
+            if (!level.isLoaded(pos)) {
+                // Chunk ist schon wieder weg: nichts aendern, beim naechsten Laden meldet sich der Anker neu.
+                continue;
+            }
             BlockEntity be = level.getBlockEntity(pos);
             if (!(be instanceof BrassAnchorBlockEntity anchor)) {
                 remove(level, pos);
@@ -115,7 +136,7 @@ public final class AnchorManager extends SavedData {
                 if (ok) {
                     SableCompat.register(level, this, pos, radius);
                 }
-                anchor.setLimited(!ok);
+                markLimited(anchor, pos, !ok);
                 continue;
             }
 
@@ -124,8 +145,17 @@ public final class AnchorManager extends SavedData {
                 ChunkPos c = new ChunkPos(pos);
                 setStatic(level, pos, square(c.x, c.z, radius));
             }
-            anchor.setLimited(!ok);
+            markLimited(anchor, pos, !ok);
         }
+    }
+
+    private void markLimited(BrassAnchorBlockEntity anchor, BlockPos pos, boolean isLimited) {
+        if (isLimited) {
+            limited.add(pos.immutable());
+        } else {
+            limited.remove(pos);
+        }
+        anchor.setLimited(isLimited);
     }
 
     private boolean isKnown(BlockPos pos) {
@@ -139,10 +169,16 @@ public final class AnchorManager extends SavedData {
 
     /** Alle 5 Minuten: Anker, deren Block auf unerwartetem Weg verschwunden ist, aufraeumen. */
     private void verifyStatics(ServerLevel level) {
+        boolean freed = false;
         for (BlockPos pos : statics.keySet().toArray(new BlockPos[0])) {
             if (level.isLoaded(pos) && !(level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity)) {
                 removeStatic(level, pos);
+                freed = true;
             }
+        }
+        limited.removeIf(pos -> level.isLoaded(pos) && !(level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity));
+        if (freed) {
+            wakeLimited();
         }
     }
 
@@ -183,9 +219,10 @@ public final class AnchorManager extends SavedData {
      * Setzt die Tickets eines bewegten Ankers auf ein Quadrat um {@code center}. Billig, wenn sich
      * nichts geaendert hat: dann wird nur der Zeitstempel erneuert.
      */
-    public void updateMoving(ServerLevel level, UUID owner, long center, int radius) {
+    public void updateMoving(ServerLevel level, UUID owner, long center, int radius, boolean ship) {
         Moving m = moving.computeIfAbsent(owner, k -> new Moving());
         m.lastSeen = level.getGameTime();
+        m.ship = ship;
         if (m.center == center && m.radius == radius) {
             return;
         }
@@ -284,8 +321,15 @@ public final class AnchorManager extends SavedData {
         return statics.size();
     }
 
+    /** Anker auf Contraptions und Zuegen (ohne Sable-Schiffe, die zaehlt {@link #sableCount()}). */
     public int movingCount() {
-        return moving.size();
+        int n = 0;
+        for (Moving m : moving.values()) {
+            if (!m.ship) {
+                n++;
+            }
+        }
+        return n;
     }
 
     public int sableCount() {
@@ -318,6 +362,7 @@ public final class AnchorManager extends SavedData {
             CompoundTag c = (CompoundTag) t;
             Moving mv = new Moving();
             mv.chunks.addAll(new LongOpenHashSet(c.getLongArray("Chunks")));
+            mv.ship = c.getBoolean("Ship");
             if (c.hasUUID("Id") && !mv.chunks.isEmpty()) {
                 m.moving.put(c.getUUID("Id"), mv);
             }
@@ -341,6 +386,9 @@ public final class AnchorManager extends SavedData {
             CompoundTag c = new CompoundTag();
             c.putUUID("Id", id);
             c.putLongArray("Chunks", m.chunks.toLongArray());
+            if (m.ship) {
+                c.putBoolean("Ship", true);
+            }
             moving.add(c);
         });
         tag.put("Moving", moving);

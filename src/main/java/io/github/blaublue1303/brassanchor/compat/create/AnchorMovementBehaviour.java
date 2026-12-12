@@ -65,7 +65,7 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
         if (chunk != s.chunk) {
             s.chunk = chunk;
             s.idleTicks = 0;
-            manager.updateMoving(level, s.owner, chunk, radius(context));
+            manager.updateMoving(level, s.owner, chunk, radius(context), false);
         } else if (++s.idleTicks >= 100) {
             s.idleTicks = 0;
             manager.touchMoving(level, s.owner);
