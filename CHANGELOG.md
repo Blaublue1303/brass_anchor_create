@@ -8,6 +8,7 @@
 - Sable support: an anchor on a ship keeps the ship loaded (also across restarts) and loads its surroundings.
 - Made with AI assistance (Claude by Anthropic), including code, textures, 3D model and logo.
 - Mechanical look: a brass anchor windlass whose chain drum turns while the anchor is active. No glow or particles.
+- The Ratchet Mechanism item is now a real 3D model (brass ratchet wheel with shaft, pawl and chain).
 - New item **Ratchet Mechanism** (Sequenced Assembly or Mechanical Crafting). The anchor is made by applying it to a Brass Casing or in the crafting table.
 - Can be rotated and picked up with the Wrench, faces the player when placed.
 - Engineer's Goggles tooltip, `/brassanchor list` admin command, server config with radius and per-dimension limits.
