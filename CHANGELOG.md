@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Wider compatibility: works with every Create 6.0.x (from 6.0.0), any NeoForge 21.1 that Create accepts, and every Sable version from 1.0 (before: Sable 2.0.6+ only).
+- With Sable older than 2.0 ships are kept loaded through the chunks around them (no restart persistence). If a future Sable version changes its API, only the Sable part switches off instead of crashing the game.
+- Create recipes use the recipe format every Create 6.0.x understands.
+
 ## [0.1.0] - 2026-12-12
 
 - New block: **Brass Anchor**, keeps chunks loaded and ticking (machines, crops, animals) without a player nearby.

@@ -10,7 +10,9 @@
   ],
   "results": [
     {
-      "id": "brassanchor:brass_anchor"
+      "item": {
+        "id": "brassanchor:brass_anchor"
+      }
     }
   ]
 }
