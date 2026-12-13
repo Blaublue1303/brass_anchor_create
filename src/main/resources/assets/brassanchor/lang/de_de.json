@@ -10,6 +10,6 @@
   "brassanchor.status.limited": "Inaktiv: Anker-Limit dieser Dimension erreicht",
   "brassanchor.goggles.title": "Messing-Anker:",
   "brassanchor.goggles.ticking": "Tiere, Pflanzen und Maschinen laufen weiter",
-  "brassanchor.command.level": "%1$s: %2$s Anker, %3$s bewegt, %4$s auf Schiffen, %5$s Chunks geladen",
+  "brassanchor.command.level": "%1$s: %2$s stehend, %3$s bewegt, %4$s auf Schiffen, %5$s Chunks geladen",
   "brassanchor.command.none": "Keine aktiven Messing-Anker."
 }

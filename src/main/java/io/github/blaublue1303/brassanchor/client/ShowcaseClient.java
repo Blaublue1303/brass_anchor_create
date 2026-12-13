@@ -109,6 +109,9 @@ public final class ShowcaseClient {
                         mc.player.getInventory().selected = 0;
                         mc.player.connection.sendCommand("brassanchor list");
                     }
+                    if (ticks == 198) {
+                        mc.getToasts().clear();
+                    }
                     if (ticks == 200) {
                         screenshot(mc, "brassanchor-goggles.png");
                         finish(mc);
@@ -173,7 +176,7 @@ public final class ShowcaseClient {
         player.getInventory().setItem(2, AllItems.WRENCH.asStack());
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
-        player.teleportTo(level, o.getX() + 0.5, o.getY() + 2.5, o.getZ() + 2.0, 180, 22);
+        player.teleportTo(level, o.getX() + 0.5, o.getY() + 2.2, o.getZ() + 0.8, 180, 24);
         BrassAnchor.LOGGER.info("[showcase] scene built at {}", o);
     }
 

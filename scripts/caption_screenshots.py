@@ -17,7 +17,7 @@ for png in sorted(src.glob("*.png")):
     caption = CAPTIONS.get(png.name)
     if caption:
         draw = ImageDraw.Draw(img, "RGBA")
-        draw.rectangle([0, img.height - 64, img.width, img.height], fill=(20, 20, 24, 200))
-        draw.text((img.width // 2, img.height - 32), caption, font=font, fill=(242, 196, 106), anchor="mm")
+        draw.rectangle([0, 0, img.width, 64], fill=(20, 20, 24, 200))
+        draw.text((img.width // 2, 32), caption, font=font, fill=(242, 196, 106), anchor="mm")
     img.save(dst / png.name)
     print("captioned", png.name)
