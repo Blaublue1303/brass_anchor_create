@@ -35,7 +35,7 @@ public final class BrassAnchor {
     public static final String MOD_ID = "brassanchor";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    private static boolean sableLoaded;
+    private static volatile boolean sableLoaded;
 
     public BrassAnchor(IEventBus modBus, ModContainer container) {
         ModContent.register(modBus);
@@ -44,11 +44,17 @@ public final class BrassAnchor {
         modBus.addListener(this::addCreativeTabItems);
         container.registerConfig(ModConfig.Type.SERVER, AnchorConfig.SPEC);
 
-        sableLoaded = ModList.get().isLoaded("sable");
-        if (sableLoaded) {
-            // Der Ticket-Typ muss registriert sein, bevor Sable seine gespeicherten Tickets liest.
-            SableCompat.init();
-            LOGGER.info("Sable gefunden: Messing-Anker auf Sable-Schiffen werden unterstuetzt");
+        if (ModList.get().isLoaded("sable")) {
+            // Jede Sable-Version wird akzeptiert. Passt die API nicht, laeuft die Mod ohne Sable-Teil weiter.
+            try {
+                sableLoaded = SableCompat.init();
+            } catch (LinkageError e) {
+                LOGGER.warn("Sable-Unterstuetzung nicht verfuegbar, Anker auf Schiffen verhalten sich wie normale Anker", e);
+                sableLoaded = false;
+            }
+            if (sableLoaded) {
+                LOGGER.info("Sable gefunden: Messing-Anker auf Sable-Schiffen werden unterstuetzt");
+            }
         }
 
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
@@ -61,6 +67,11 @@ public final class BrassAnchor {
 
     public static boolean isSableLoaded() {
         return sableLoaded;
+    }
+
+    /** Schaltet die Sable-Unterstuetzung ab, wenn sich zur Laufzeit herausstellt, dass Sable nicht passt. */
+    public static void disableSable() {
+        sableLoaded = false;
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

@@ -14,7 +14,7 @@
 - **Adjustable radius.** Right-click to cycle from 1×1 up to 5×5 chunks (configurable up to 17×17). Sneak + right-click shows the status.
 - **Redstone off switch.** A redstone signal releases the chunks, so farms only run when you want them to.
 - **Create contraptions and trains.** Put an anchor on a bearing, piston, minecart contraption or train and the loaded area follows it. The next chunk is loaded before the contraption arrives.
-- **Sable ships (optional).** An anchor on a Sable ship (e.g. Create: Aeronautics) keeps the ship loaded through Sable's own ticket system, also across server restarts, and loads the surroundings in the chosen radius.
+- **Sable ships (optional).** An anchor on a Sable ship (e.g. Create: Aeronautics) keeps the ship loaded and loads the surroundings in the chosen radius. With Sable 2.0+ it uses Sable's own ticket system, so the ship also stays loaded across server restarts. Older Sable versions work too.
 - **Engineer's Goggles** show status and loading area.
 - **Wrench support:** rotate it, or sneak-wrench to pick it up.
 - **Admin tools.** `/brassanchor list` shows anchors and loaded chunks per dimension. Server config for maximum radius and an optional per-dimension anchor limit.
@@ -51,9 +51,9 @@ Then the Brass Anchor itself:
 
 ## Requirements
 
-- Minecraft 1.21.1, NeoForge 21.1.219 or newer
-- [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0.10 or newer within 6.0.x (required)
-- [Sable](https://www.curseforge.com/minecraft/mc-mods/sable) 2.0.6 or newer (optional)
+- Minecraft 1.21.1, NeoForge 21.1 (any version your Create accepts)
+- [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0.0 or newer within 6.0.x (required)
+- [Sable](https://www.curseforge.com/minecraft/mc-mods/sable) any version from 1.0 (optional). With Sable 2.0 or newer ships also stay loaded across server restarts.
 
 Install on both client and server.
 

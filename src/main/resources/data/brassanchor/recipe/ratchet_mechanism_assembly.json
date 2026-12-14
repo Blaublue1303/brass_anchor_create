@@ -6,7 +6,9 @@
   "loops": 2,
   "results": [
     {
-      "id": "brassanchor:ratchet_mechanism"
+      "item": {
+        "id": "brassanchor:ratchet_mechanism"
+      }
     }
   ],
   "sequence": [
@@ -22,7 +24,9 @@
       ],
       "results": [
         {
-          "id": "brassanchor:incomplete_ratchet_mechanism"
+          "item": {
+            "id": "brassanchor:incomplete_ratchet_mechanism"
+          }
         }
       ]
     },
@@ -38,7 +42,9 @@
       ],
       "results": [
         {
-          "id": "brassanchor:incomplete_ratchet_mechanism"
+          "item": {
+            "id": "brassanchor:incomplete_ratchet_mechanism"
+          }
         }
       ]
     },
@@ -51,12 +57,16 @@
       ],
       "results": [
         {
-          "id": "brassanchor:incomplete_ratchet_mechanism"
+          "item": {
+            "id": "brassanchor:incomplete_ratchet_mechanism"
+          }
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "brassanchor:incomplete_ratchet_mechanism"
+    "item": {
+      "id": "brassanchor:incomplete_ratchet_mechanism"
+    }
   }
 }

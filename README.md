@@ -2,7 +2,7 @@
 
 > **KI-Hinweis:** Diese Mod wurde mit Hilfe von KI (Claude von Anthropic) erstellt. Code, Texturen, 3D-Modell, Logo und Texte sind KI-unterstützt entstanden.
 
-Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.10**, mit optionaler Unterstützung für **Sable** (Physik-Schiffe, z. B. Create: Aeronautics).
+Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.x** (ab 6.0.0), mit optionaler Unterstützung für **Sable** (jede Version ab 1.0) (Physik-Schiffe, z. B. Create: Aeronautics).
 
 ## Was er kann
 
@@ -10,7 +10,7 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.10**, m
 - **Radius per Rechtsklick:** 0 (nur der eigene Chunk) bis `maxRadius` (Standard 2, also 5×5). Schleichen + Rechtsklick zeigt den Status.
 - **Redstone schaltet ab:** Liegt ein Signal an, gibt der Anker seine Chunks frei.
 - **Create-Contraptions und Züge:** Ein Anker auf einem Lager, Kolben, einer Lore oder einem Zug lädt die Chunks um seine aktuelle Position und wandert mit.
-- **Sable-Schiffe:** Ein Anker auf einem Schiff hält das Schiff über Sables eigenes Lade-Ticket geladen (auch über Neustarts) und lädt zusätzlich die Umgebung im eingestellten Radius.
+- **Sable-Schiffe:** Ein Anker auf einem Schiff hält das Schiff geladen und lädt die Umgebung im eingestellten Radius. Ab Sable 2.0 nutzt er Sables eigenes Lade-Ticket, dann bleibt das Schiff auch über Neustarts geladen. Ältere Sable-Versionen funktionieren ebenfalls, dort wacht das Schiff nach einem Neustart erst wieder auf, wenn ein Spieler in die Nähe kommt.
 - **Create-Brille:** Mit der Engineer's Goggles siehst du Status und Ladebereich.
 - **Schraubenschlüssel:** drehen und schleichend abbauen wie bei Create-Blöcken.
 - **Admin-Befehl:** `/brassanchor list` zeigt pro Dimension, wie viele Anker und Chunks aktiv sind.
@@ -84,6 +84,7 @@ Kurze Checkliste für die Testinstanz:
 5. Welt neu laden: Anker und Zug-Anker laden wieder, im Log keine Fehler.
 6. Mit Sable/Aeronautics: Anker auf ein Schiff setzen, weggehen, Welt neu laden. Das Schiff bleibt geladen.
 7. Ohne Sable starten: Die Mod lädt ohne Fehler.
+8. Mit einer alten Sable-Version (1.x) starten: Die Mod lädt, im Log steht „Aeltere Sable-Version (vor 2.0)“, ein Anker auf einem Schiff hält das Schiff geladen, solange der Server läuft.
 
 ## Veröffentlichen
 
