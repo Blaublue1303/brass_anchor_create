@@ -11,6 +11,7 @@ curl -so chain.png https://raw.githubusercontent.com/InventivetalentDev/minecraf
 python3 textures.py tex && python3 items.py   # Texturen nach tex/
 python3 model.py models                       # Blockmodelle nach models/
 python3 preview.py && python3 gif.py && python3 logos.py
+python3 items3d.py models                     # 3D-Item Sperrklinken-Mechanismus (+ tex/item/ratchet_face.png)
 ```
 
 - `model.py`: Teile der Ankerwinde. `static_parts` = Blockmodell (aktiv/aus), `drum_parts` = drehende Trommel,
