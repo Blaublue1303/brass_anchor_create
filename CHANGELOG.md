@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- English mod description in the mod list and English config comments (German kept alongside).
+- Releases are uploaded to CurseForge automatically (as "Release") when a version tag is pushed.
 - Wider compatibility: works with every Create 6.0.x (from 6.0.0), any NeoForge 21.1 that Create accepts, and every Sable version from 1.0 (before: Sable 2.0.6+ only).
 - With Sable older than 2.0 ships are kept loaded through the chunks around them (no restart persistence). If a future Sable version changes its API, only the Sable part switches off instead of crashing the game.
 - Create recipes use the recipe format every Create 6.0.x understands.

@@ -14,15 +14,15 @@ public final class AnchorConfig {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        MAX_RADIUS = b.comment("Groesster einstellbarer Radius in Chunks. 0 = nur der eigene Chunk, 2 = 5x5 Chunks.")
+        MAX_RADIUS = b.comment("Largest radius players can set, in chunks. 0 = only the anchor's own chunk, 2 = 5x5 chunks.", "DE: Groesster einstellbarer Radius in Chunks. 0 = nur der eigene Chunk, 2 = 5x5 Chunks.")
                 .defineInRange("maxRadius", 2, 0, 8);
-        DEFAULT_RADIUS = b.comment("Radius, mit dem ein frisch platzierter Anker startet.")
+        DEFAULT_RADIUS = b.comment("Radius a freshly placed anchor starts with.", "DE: Radius, mit dem ein frisch platzierter Anker startet.")
                 .defineInRange("defaultRadius", 1, 0, 8);
-        CONTRAPTIONS = b.comment("Anker auf Create-Contraptions und Zuegen laden die Chunks um ihre aktuelle Position.")
+        CONTRAPTIONS = b.comment("Anchors on Create contraptions and trains load the chunks around their current position.", "DE: Anker auf Create-Contraptions und Zuegen laden die Chunks um ihre aktuelle Position.")
                 .define("loadOnContraptions", true);
-        SABLE = b.comment("Anker auf Sable-Schiffen halten das Schiff geladen und laden die Chunks um seine Position.")
+        SABLE = b.comment("Anchors on Sable ships keep the ship loaded and load the chunks around it.", "DE: Anker auf Sable-Schiffen halten das Schiff geladen und laden die Chunks um seine Position.")
                 .define("loadOnSableShips", true);
-        MAX_ANCHORS_PER_DIMENSION = b.comment("Hoechstzahl aktiver Anker pro Dimension (0 = unbegrenzt).")
+        MAX_ANCHORS_PER_DIMENSION = b.comment("Maximum number of active anchors per dimension (0 = unlimited).", "DE: Hoechstzahl aktiver Anker pro Dimension (0 = unbegrenzt).")
                 .defineInRange("maxAnchorsPerDimension", 0, 0, 100000);
         SPEC = b.build();
     }
