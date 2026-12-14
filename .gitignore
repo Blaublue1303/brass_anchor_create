@@ -24,3 +24,4 @@ tools/model/models/
 tools/model/*.png
 tools/model/*.gif
 tools/model/__pycache__/
+run-showcase/

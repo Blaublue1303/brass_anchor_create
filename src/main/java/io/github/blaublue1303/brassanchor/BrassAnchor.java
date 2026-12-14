@@ -16,6 +16,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -55,6 +56,10 @@ public final class BrassAnchor {
             if (sableLoaded) {
                 LOGGER.info("Sable gefunden: Messing-Anker auf Sable-Schiffen werden unterstuetzt");
             }
+        }
+
+        if (FMLEnvironment.dist.isClient() && Boolean.getBoolean("brassanchor.showcase")) {
+            io.github.blaublue1303.brassanchor.client.ShowcaseClient.register();
         }
 
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
