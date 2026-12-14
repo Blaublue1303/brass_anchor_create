@@ -17,7 +17,8 @@
 - **Sable ships (optional).** An anchor on a Sable ship (e.g. Create: Aeronautics) keeps the ship loaded and loads the surroundings in the chosen radius. With Sable 2.0+ it uses Sable's own ticket system, so the ship also stays loaded across server restarts. Older Sable versions work too.
 - **Engineer's Goggles** show status and loading area.
 - **Wrench support:** rotate it, or sneak-wrench to pick it up.
-- **Admin tools.** `/brassanchor list` shows anchors and loaded chunks per dimension. Server config for maximum radius and an optional per-dimension anchor limit.
+- **Admin tools.** `/brassanchor list` shows every anchor (standing, on ships, on contraptions) with its owner; click the coordinates to teleport. Server config for maximum radius, a per-dimension limit that counts all anchors, and an optional per-player limit.
+- **Ponder scene.** Hold W over the anchor to see how it works, like any Create block.
 
 ## Why it is light on performance
 
