@@ -71,6 +71,15 @@ public class BrassAnchorBlock extends BaseEntityBlock implements IWrenchable {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && placer instanceof Player player && level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity anchor) {
+            anchor.setPlacer(player.getUUID());
+            AnchorManager.get((ServerLevel) level).requestUpdate(pos);
+        }
+    }
+
+    @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }

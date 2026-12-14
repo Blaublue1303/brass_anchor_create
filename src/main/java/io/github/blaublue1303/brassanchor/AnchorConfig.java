@@ -11,6 +11,7 @@ public final class AnchorConfig {
     public static final ModConfigSpec.BooleanValue CONTRAPTIONS;
     public static final ModConfigSpec.BooleanValue SABLE;
     public static final ModConfigSpec.IntValue MAX_ANCHORS_PER_DIMENSION;
+    public static final ModConfigSpec.IntValue MAX_ANCHORS_PER_PLAYER;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -22,8 +23,11 @@ public final class AnchorConfig {
                 .define("loadOnContraptions", true);
         SABLE = b.comment("Anchors on Sable ships keep the ship loaded and load the chunks around it.", "DE: Anker auf Sable-Schiffen halten das Schiff geladen und laden die Chunks um seine Position.")
                 .define("loadOnSableShips", true);
-        MAX_ANCHORS_PER_DIMENSION = b.comment("Maximum number of active anchors per dimension (0 = unlimited).", "DE: Hoechstzahl aktiver Anker pro Dimension (0 = unbegrenzt).")
+        MAX_ANCHORS_PER_DIMENSION = b.comment("Maximum number of active anchors per dimension, including anchors on contraptions, trains and ships (0 = unlimited).", "DE: Hoechstzahl aktiver Anker pro Dimension, inklusive Anker auf Contraptions, Zuegen und Schiffen (0 = unbegrenzt).")
                 .defineInRange("maxAnchorsPerDimension", 0, 0, 100000);
+        MAX_ANCHORS_PER_PLAYER = b.comment("Maximum number of active anchors per player in each dimension, counting standing anchors, anchors on contraptions and trains and anchors on ships (0 = unlimited).",
+                        "DE: Hoechstzahl aktiver Anker pro Spieler und Dimension, inklusive Anker auf Contraptions, Zuegen und Schiffen (0 = unbegrenzt).")
+                .defineInRange("maxAnchorsPerPlayer", 0, 0, 100000);
         SPEC = b.build();
     }
 
@@ -47,6 +51,10 @@ public final class AnchorConfig {
 
     public static int maxAnchorsPerDimension() {
         return SPEC.isLoaded() ? MAX_ANCHORS_PER_DIMENSION.get() : 0;
+    }
+
+    public static int maxAnchorsPerPlayer() {
+        return SPEC.isLoaded() ? MAX_ANCHORS_PER_PLAYER.get() : 0;
     }
 
     private AnchorConfig() {}

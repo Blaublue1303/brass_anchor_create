@@ -7,6 +7,9 @@ CAPTIONS = {
     "brassanchor-scene.png": "In-game: a standing Brass Anchor and one riding a Create bearing",
     "brassanchor-closeup.png": "In-game: the chain drum turns while the anchor keeps chunks loaded",
     "brassanchor-goggles.png": "In-game: Engineer's Goggles and /brassanchor list show what is loaded",
+    "brassanchor-ponder-1.png": "In-game: the Brass Anchor has its own Ponder scene (hold W)",
+    "brassanchor-ponder-2.png": "In-game: Ponder explains radius, status and redstone",
+    "brassanchor-ponder-3.png": "In-game: Ponder scene of the Brass Anchor",
 }
 
 src, dst = Path(sys.argv[1]), Path(sys.argv[2])

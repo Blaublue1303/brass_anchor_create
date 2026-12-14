@@ -7,9 +7,20 @@
   "brassanchor.message.radius": "Ladebereich: %1$s×%1$s Chunks (Radius %2$s)",
   "brassanchor.status.on": "Aktiv: %1$s×%1$s Chunks (%2$s) werden geladen",
   "brassanchor.status.off": "Aus (Redstone-Signal)",
-  "brassanchor.status.limited": "Inaktiv: Anker-Limit dieser Dimension erreicht",
+  "brassanchor.status.limited": "Inaktiv: Anker-Limit erreicht (pro Dimension oder pro Spieler)",
   "brassanchor.goggles.title": "Messing-Anker:",
   "brassanchor.goggles.ticking": "Tiere, Pflanzen und Maschinen laufen weiter",
   "brassanchor.command.level": "%1$s: %2$s stehend, %3$s bewegt, %4$s auf Schiffen, %5$s Chunks geladen",
-  "brassanchor.command.none": "Keine aktiven Messing-Anker."
+  "brassanchor.command.none": "Keine aktiven Messing-Anker.",
+  "brassanchor.command.standing": "Stehend",
+  "brassanchor.command.ship": "Schiff",
+  "brassanchor.command.moving": "Contraption/Zug bei",
+  "brassanchor.command.teleport": "Klicken, um dorthin zu teleportieren",
+  "brassanchor.ponder.brass_anchor.header": "Chunks geladen halten mit dem Messing-Anker",
+  "brassanchor.ponder.brass_anchor.text_1": "Der Messing-Anker hält die Chunks um sich herum geladen, auch wenn kein Spieler in der Nähe ist",
+  "brassanchor.ponder.brass_anchor.text_2": "Maschinen, Pflanzen und Tiere in diesen Chunks arbeiten weiter",
+  "brassanchor.ponder.brass_anchor.text_3": "Rechtsklick ändert den Radius, standardmäßig von 1×1 bis 5×5 Chunks",
+  "brassanchor.ponder.brass_anchor.text_4": "Schleichen und Rechtsklick zeigt den Status",
+  "brassanchor.ponder.brass_anchor.text_5": "Ein Redstone-Signal schaltet ihn ab, zum Beispiel damit eine Farm nur bei Bedarf läuft",
+  "brassanchor.ponder.brass_anchor.text_6": "Auf einer Contraption, einem Zug oder einem Sable-Schiff fährt er mit und lädt die Chunks um seine aktuelle Position"
 }

@@ -26,6 +26,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Buchfuehrung aller Anker einer Dimension. Gespeichert wird nur, welcher Besitzer welche Chunks
  * haelt, damit nach einem Neustart verwaiste Tickets erkannt und Tickets exakt wieder entfernt
@@ -50,6 +52,8 @@ public final class AnchorManager extends SavedData {
     private final Set<BlockPos> limited = new HashSet<>();
     /** Anker auf Sable-Schiffen; wird von {@link SableCompat} verwaltet (nicht gespeichert). */
     public final Map<BlockPos, Object> sableAnchors = new HashMap<>();
+    /** Wer einen stehenden oder Schiffs-Anker platziert hat (fuer das Limit pro Spieler). */
+    private final Map<BlockPos, UUID> placers = new HashMap<>();
 
     private static final class Moving {
         final LongOpenHashSet chunks = new LongOpenHashSet();
@@ -58,7 +62,12 @@ public final class AnchorManager extends SavedData {
         long lastSeen = -1;
         /** Gehoert zu einem Anker auf einem Sable-Schiff (zaehlt dort, nicht als Contraption). */
         boolean ship;
+        /** Spieler, der den Anker platziert hat (null bei alten Ankern). */
+        @Nullable UUID placer;
     }
+
+    /** Ein bewegter Anker fuer {@code /brassanchor list}. */
+    public record MovingInfo(int chunkX, int chunkZ, int radius, @Nullable UUID placer) {}
 
     public static AnchorManager get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
@@ -78,6 +87,7 @@ public final class AnchorManager extends SavedData {
         limited.remove(pos);
         boolean freed = statics.containsKey(pos) || sableAnchors.containsKey(pos);
         removeStatic(level, pos);
+        placers.remove(pos);
         if (BrassAnchor.isSableLoaded()) {
             SableCompat.unregister(level, this, pos);
         }
@@ -129,19 +139,22 @@ public final class AnchorManager extends SavedData {
                 continue;
             }
             int radius = Math.min(anchor.getRadius(), AnchorConfig.maxRadius());
+            UUID placer = anchor.getPlacer();
 
             if (BrassAnchor.isSableLoaded() && AnchorConfig.sable() && SableCompat.isOnShip(level, pos)) {
                 removeStatic(level, pos);
-                boolean ok = isKnown(pos) || hasCapacity();
+                boolean ok = isKnown(pos) || hasCapacity(placer);
                 if (ok) {
+                    rememberPlacer(pos, placer);
                     SableCompat.register(level, this, pos, radius);
                 }
                 markLimited(anchor, pos, !ok);
                 continue;
             }
 
-            boolean ok = isKnown(pos) || hasCapacity();
+            boolean ok = isKnown(pos) || hasCapacity(placer);
             if (ok) {
+                rememberPlacer(pos, placer);
                 ChunkPos c = new ChunkPos(pos);
                 setStatic(level, pos, square(c.x, c.z, radius));
             }
@@ -162,9 +175,39 @@ public final class AnchorManager extends SavedData {
         return statics.containsKey(pos) || sableAnchors.containsKey(pos);
     }
 
-    private boolean hasCapacity() {
+    private void rememberPlacer(BlockPos pos, @Nullable UUID placer) {
+        if (placer != null && !placer.equals(placers.put(pos.immutable(), placer))) {
+            setDirty();
+        }
+    }
+
+    /**
+     * Darf noch ein Anker dazukommen? Gezaehlt werden stehende Anker, Anker auf Schiffen und (seit 0.2.0)
+     * auch Anker auf Contraptions und Zuegen, sonst liesse sich das Limit ueber Contraptions umgehen.
+     */
+    private boolean hasCapacity(@Nullable UUID placer) {
         int max = AnchorConfig.maxAnchorsPerDimension();
-        return max <= 0 || statics.size() + sableAnchors.size() < max;
+        if (max > 0 && statics.size() + sableAnchors.size() + movingCount() >= max) {
+            return false;
+        }
+        int perPlayer = AnchorConfig.maxAnchorsPerPlayer();
+        return perPlayer <= 0 || placer == null || countOf(placer) < perPlayer;
+    }
+
+    /** Aktive Anker eines Spielers in dieser Dimension. */
+    public int countOf(UUID placer) {
+        int n = 0;
+        for (Map.Entry<BlockPos, UUID> e : placers.entrySet()) {
+            if (placer.equals(e.getValue()) && isKnown(e.getKey())) {
+                n++;
+            }
+        }
+        for (Moving m : moving.values()) {
+            if (!m.ship && placer.equals(m.placer)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /** Alle 5 Minuten: Anker, deren Block auf unerwartetem Weg verschwunden ist, aufraeumen. */
@@ -173,6 +216,7 @@ public final class AnchorManager extends SavedData {
         for (BlockPos pos : statics.keySet().toArray(new BlockPos[0])) {
             if (level.isLoaded(pos) && !(level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity)) {
                 removeStatic(level, pos);
+                placers.remove(pos);
                 freed = true;
             }
         }
@@ -218,13 +262,26 @@ public final class AnchorManager extends SavedData {
     /**
      * Setzt die Tickets eines bewegten Ankers auf ein Quadrat um {@code center}. Billig, wenn sich
      * nichts geaendert hat: dann wird nur der Zeitstempel erneuert.
+     *
+     * @return false, wenn ein neuer Contraption-Anker wegen eines Limits nicht laden darf
      */
-    public void updateMoving(ServerLevel level, UUID owner, long center, int radius, boolean ship) {
-        Moving m = moving.computeIfAbsent(owner, k -> new Moving());
+    public boolean updateMoving(ServerLevel level, UUID owner, long center, int radius, boolean ship, @Nullable UUID placer) {
+        Moving m = moving.get(owner);
+        if (m == null) {
+            // Schiffs-Anker zaehlen schon ueber sableAnchors, Contraption-Anker hier.
+            if (!ship && !hasCapacity(placer)) {
+                return false;
+            }
+            m = new Moving();
+            moving.put(owner, m);
+        }
         m.lastSeen = level.getGameTime();
         m.ship = ship;
+        if (placer != null) {
+            m.placer = placer;
+        }
         if (m.center == center && m.radius == radius) {
-            return;
+            return true;
         }
         m.center = center;
         m.radius = radius;
@@ -233,6 +290,7 @@ public final class AnchorManager extends SavedData {
                 chunk -> AnchorTickets.force(level, owner, chunk, false))) {
             setDirty();
         }
+        return true;
     }
 
     /** Lebenszeichen eines bewegten Ankers, der seinen Chunk nicht gewechselt hat. */
@@ -347,6 +405,26 @@ public final class AnchorManager extends SavedData {
         return statics.keySet();
     }
 
+    public Set<BlockPos> sablePositions() {
+        return sableAnchors.keySet();
+    }
+
+    @Nullable
+    public UUID placerAt(BlockPos pos) {
+        return placers.get(pos);
+    }
+
+    /** Anker auf Contraptions und Zuegen mit ihrer aktuellen Position. */
+    public java.util.List<MovingInfo> movingAnchors() {
+        java.util.List<MovingInfo> list = new java.util.ArrayList<>();
+        for (Moving m : moving.values()) {
+            if (!m.ship && m.center != Long.MIN_VALUE) {
+                list.add(new MovingInfo(ChunkPos.getX(m.center), ChunkPos.getZ(m.center), m.radius, m.placer));
+            }
+        }
+        return list;
+    }
+
     // ------------------------------------------------------------------ Speichern
 
     private static AnchorManager load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -355,7 +433,11 @@ public final class AnchorManager extends SavedData {
             CompoundTag c = (CompoundTag) t;
             LongOpenHashSet chunks = new LongOpenHashSet(c.getLongArray("Chunks"));
             if (!chunks.isEmpty()) {
-                m.statics.put(BlockPos.of(c.getLong("Pos")), chunks);
+                BlockPos pos = BlockPos.of(c.getLong("Pos"));
+                m.statics.put(pos, chunks);
+                if (c.hasUUID("Placer")) {
+                    m.placers.put(pos, c.getUUID("Placer"));
+                }
             }
         }
         for (Tag t : tag.getList("Moving", Tag.TAG_COMPOUND)) {
@@ -363,6 +445,9 @@ public final class AnchorManager extends SavedData {
             Moving mv = new Moving();
             mv.chunks.addAll(new LongOpenHashSet(c.getLongArray("Chunks")));
             mv.ship = c.getBoolean("Ship");
+            if (c.hasUUID("Placer")) {
+                mv.placer = c.getUUID("Placer");
+            }
             if (c.hasUUID("Id") && !mv.chunks.isEmpty()) {
                 m.moving.put(c.getUUID("Id"), mv);
             }
@@ -377,6 +462,10 @@ public final class AnchorManager extends SavedData {
             CompoundTag c = new CompoundTag();
             c.putLong("Pos", pos.asLong());
             c.putLongArray("Chunks", chunks.toLongArray());
+            UUID placer = placers.get(pos);
+            if (placer != null) {
+                c.putUUID("Placer", placer);
+            }
             statics.add(c);
         });
         tag.put("Static", statics);
@@ -388,6 +477,9 @@ public final class AnchorManager extends SavedData {
             c.putLongArray("Chunks", m.chunks.toLongArray());
             if (m.ship) {
                 c.putBoolean("Ship", true);
+            }
+            if (m.placer != null) {
+                c.putUUID("Placer", m.placer);
             }
             moving.add(c);
         });

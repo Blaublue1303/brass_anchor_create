@@ -31,6 +31,8 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
         UUID owner;
         long chunk = Long.MIN_VALUE;
         int idleTicks;
+        /** Wegen eines Limits gesperrt: erst ab diesem Tick erneut versuchen. */
+        long retryAt;
     }
 
     @Override
@@ -63,9 +65,16 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
                 SectionPos.blockToSectionCoord(Mth.floor(p.z)));
         AnchorManager manager = AnchorManager.get(level);
         if (chunk != s.chunk) {
-            s.chunk = chunk;
+            if (level.getGameTime() < s.retryAt) {
+                return;
+            }
             s.idleTicks = 0;
-            manager.updateMoving(level, s.owner, chunk, radius(context), false);
+            if (manager.updateMoving(level, s.owner, chunk, radius(context), false, placer(context))) {
+                s.chunk = chunk;
+            } else {
+                // Limit erreicht: Anker laedt nicht, in 5 Sekunden erneut pruefen
+                s.retryAt = level.getGameTime() + 100;
+            }
         } else if (++s.idleTicks >= 100) {
             s.idleTicks = 0;
             manager.touchMoving(level, s.owner);
@@ -94,6 +103,13 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
                 ? context.blockEntityData.getInt(BrassAnchorBlockEntity.RADIUS_KEY)
                 : AnchorConfig.defaultRadius();
         return Mth.clamp(r, 1, Math.max(1, AnchorConfig.maxRadius()));
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static UUID placer(MovementContext context) {
+        return context.blockEntityData != null && context.blockEntityData.hasUUID(BrassAnchorBlockEntity.PLACER_KEY)
+                ? context.blockEntityData.getUUID(BrassAnchorBlockEntity.PLACER_KEY)
+                : null;
     }
 
     /** Stabile ID aus Contraption-Entity und Position des Ankers in der Contraption. */

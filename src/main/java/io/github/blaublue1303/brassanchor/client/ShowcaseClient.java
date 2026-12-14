@@ -114,6 +114,18 @@ public final class ShowcaseClient {
                     }
                     if (ticks == 200) {
                         screenshot(mc, "brassanchor-goggles.png");
+                        // Ponder-Szene oeffnen (wie mit W im Tooltip)
+                        mc.setScreen(net.createmod.ponder.foundation.ui.PonderUI.of(
+                                new net.minecraft.world.item.ItemStack(io.github.blaublue1303.brassanchor.ModContent.BRASS_ANCHOR_ITEM.get())));
+                    }
+                    if (ticks == 330) {
+                        screenshot(mc, "brassanchor-ponder-1.png");
+                    }
+                    if (ticks == 560) {
+                        screenshot(mc, "brassanchor-ponder-2.png");
+                    }
+                    if (ticks == 700) {
+                        screenshot(mc, "brassanchor-ponder-3.png");
                         finish(mc);
                     }
                 }
