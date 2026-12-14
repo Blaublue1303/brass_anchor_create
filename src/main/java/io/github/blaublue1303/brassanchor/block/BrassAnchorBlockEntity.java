@@ -25,8 +25,12 @@ import java.util.List;
  */
 public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleInformation {
     public static final String RADIUS_KEY = "Radius";
+    public static final String PLACER_KEY = "Placer";
 
     private int radius = -1;
+    /** Spieler, der den Anker platziert hat (fuer das Limit pro Spieler und /brassanchor list). */
+    @org.jetbrains.annotations.Nullable
+    private java.util.UUID placer;
     private boolean limited;
     private boolean chunkUnloading;
 
@@ -48,6 +52,16 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     public void setRadius(int radius) {
         this.radius = radius;
         changed();
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID getPlacer() {
+        return placer;
+    }
+
+    public void setPlacer(@org.jetbrains.annotations.Nullable java.util.UUID placer) {
+        this.placer = placer;
+        setChanged();
     }
 
     public boolean isLimited() {
@@ -110,6 +124,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt(RADIUS_KEY, getRadius());
+        if (placer != null) {
+            tag.putUUID(PLACER_KEY, placer);
+        }
     }
 
     @Override
@@ -119,6 +136,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
             radius = tag.getInt(RADIUS_KEY);
         }
         limited = tag.getBoolean("Limited");
+        if (tag.hasUUID(PLACER_KEY)) {
+            placer = tag.getUUID(PLACER_KEY);
+        }
     }
 
     @Override

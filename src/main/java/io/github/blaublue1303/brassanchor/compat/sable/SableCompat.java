@@ -204,7 +204,7 @@ public final class SableCompat {
         var position = ship.logicalPose().position();
         long chunk = ChunkPos.asLong(SectionPos.blockToSectionCoord(Mth.floor(position.x())),
                 SectionPos.blockToSectionCoord(Mth.floor(position.z())));
-        manager.updateMoving(level, anchor.owner, chunk, anchor.radius, true);
+        manager.updateMoving(level, anchor.owner, chunk, anchor.radius, true, null);
     }
 
     private static UUID ownerId(UUID shipId, BlockPos pos) {

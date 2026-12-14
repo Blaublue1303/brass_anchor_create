@@ -7,9 +7,20 @@
   "brassanchor.message.radius": "Loading area: %1$s×%1$s chunks (radius %2$s)",
   "brassanchor.status.on": "Active: loading %1$s×%1$s chunks (%2$s)",
   "brassanchor.status.off": "Off (redstone signal)",
-  "brassanchor.status.limited": "Inactive: anchor limit for this dimension reached",
+  "brassanchor.status.limited": "Inactive: anchor limit reached (per dimension or per player)",
   "brassanchor.goggles.title": "Brass Anchor:",
   "brassanchor.goggles.ticking": "Animals, crops and machines keep running",
   "brassanchor.command.level": "%1$s: %2$s standing, %3$s moving, %4$s on ships, %5$s chunks loaded",
-  "brassanchor.command.none": "No active brass anchors."
+  "brassanchor.command.none": "No active brass anchors.",
+  "brassanchor.command.standing": "Standing",
+  "brassanchor.command.ship": "Ship",
+  "brassanchor.command.moving": "Contraption/train near",
+  "brassanchor.command.teleport": "Click to teleport there",
+  "brassanchor.ponder.brass_anchor.header": "Keeping chunks loaded with the Brass Anchor",
+  "brassanchor.ponder.brass_anchor.text_1": "The Brass Anchor keeps the chunks around it loaded, even when no player is nearby",
+  "brassanchor.ponder.brass_anchor.text_2": "Machines, crops and animals in these chunks keep working",
+  "brassanchor.ponder.brass_anchor.text_3": "Right-click it to change the radius, from 1x1 up to 5x5 chunks by default",
+  "brassanchor.ponder.brass_anchor.text_4": "Sneak and right-click to see its status",
+  "brassanchor.ponder.brass_anchor.text_5": "A redstone signal turns it off, for example to run a farm only when needed",
+  "brassanchor.ponder.brass_anchor.text_6": "On a contraption, a train or a Sable ship it rides along and loads the chunks around its current position"
 }

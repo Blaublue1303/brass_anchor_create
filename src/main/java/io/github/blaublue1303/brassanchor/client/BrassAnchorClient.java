@@ -14,6 +14,11 @@ public final class BrassAnchorClient {
     private BrassAnchorClient() {}
 
     @SubscribeEvent
+    public static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        net.createmod.ponder.foundation.PonderIndex.addPlugin(new io.github.blaublue1303.brassanchor.client.ponder.BrassAnchorPonderPlugin());
+    }
+
+    @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         event.register(BrassAnchorRenderer.DRUM);
     }
