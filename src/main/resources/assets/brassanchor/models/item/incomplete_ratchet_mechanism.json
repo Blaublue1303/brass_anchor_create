@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brassanchor:item/incomplete_ratchet_mechanism"
+  }
+}

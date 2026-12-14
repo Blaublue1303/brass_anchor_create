@@ -1,0 +1,16 @@
+{
+  "type": "create:item_application",
+  "ingredients": [
+    {
+      "item": "create:brass_casing"
+    },
+    {
+      "item": "brassanchor:ratchet_mechanism"
+    }
+  ],
+  "results": [
+    {
+      "id": "brassanchor:brass_anchor"
+    }
+  ]
+}

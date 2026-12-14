@@ -16,6 +16,7 @@
 - **Create contraptions and trains.** Put an anchor on a bearing, piston, minecart contraption or train and the loaded area follows it. The next chunk is loaded before the contraption arrives.
 - **Sable ships (optional).** An anchor on a Sable ship (e.g. Create: Aeronautics) keeps the ship loaded through Sable's own ticket system, also across server restarts, and loads the surroundings in the chosen radius.
 - **Engineer's Goggles** show status and loading area.
+- **Wrench support:** rotate it, or sneak-wrench to pick it up.
 - **Admin tools.** `/brassanchor list` shows anchors and loaded chunks per dimension. Server config for maximum radius and an optional per-dimension anchor limit.
 
 ## Why it is light on performance
@@ -26,13 +27,27 @@
 - No natural mob spawning in anchored chunks (vanilla only spawns near players), so no mob pile-ups.
 - Orphaned tickets (e.g. after a crash) are cleaned up on world load.
 
-## Recipe
+## Looks
+
+The anchor is a small **brass anchor windlass**: a brass-casing housing with a chain drum, ratchet wheels on a Create shaft, a pawl and a brake lever. While it loads chunks the drum slowly turns. Switched off by redstone, the brake lever flips forward and the drum stops. No glow, no particles.
+
+## Crafting
+
+First you need a **Ratchet Mechanism**, made in one of two ways:
+
+1. **Sequenced Assembly** (cheap): start with a Precision Mechanism, then 2 loops of: deploy a Cogwheel, deploy a Chain, press.
+2. **Mechanical Crafting** (no assembly line, more expensive): Precision Mechanism in the middle, surrounded by Chains, Brass Sheets, Cogwheels and an Iron Nugget (check JEI/EMI for the pattern).
+
+Then the Brass Anchor itself:
+
+1. **Item Application:** use the Ratchet Mechanism on a Brass Casing (right-click or Deployer).
+2. **Crafting Table:**
 
 | | | |
 |---|---|---|
-| Brass Ingot | Eye of Ender | Brass Ingot |
-| Obsidian | Brass Casing | Obsidian |
-| Brass Ingot | Precision Mechanism | Brass Ingot |
+| Brass Sheet | Chain | Brass Sheet |
+| Shaft | Ratchet Mechanism | Shaft |
+| Brass Sheet | Brass Casing | Brass Sheet |
 
 ## Requirements
 

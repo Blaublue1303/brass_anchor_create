@@ -30,6 +30,10 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     private boolean limited;
     private boolean chunkUnloading;
 
+    // Nur auf dem Client: Drehwinkel der Kettentrommel fuer den Renderer
+    private float drumAngle;
+    private float lastDrumTime = -1;
+
     public BrassAnchorBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.BRASS_ANCHOR_BE.get(), pos, state);
     }
@@ -128,6 +132,28 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    // ------------------------------------------------------------------ Animation (Client)
+
+    /** Grad pro Tick: eine Umdrehung in 8 Sekunden. */
+    private static final float DRUM_SPEED = 360F / 160F;
+
+    /**
+     * Liefert den aktuellen Winkel der Kettentrommel. Die Trommel dreht sich nur, solange der Anker
+     * wirklich laedt; abgeschaltet oder durch das Limit gesperrt bleibt sie dort stehen, wo sie war.
+     */
+    public float drumAngle(float partialTick) {
+        if (level == null) {
+            return drumAngle;
+        }
+        float now = level.getGameTime() + partialTick;
+        float dt = lastDrumTime < 0 ? 0 : Math.max(0, Math.min(now - lastDrumTime, 20));
+        lastDrumTime = now;
+        if (getBlockState().getValue(BrassAnchorBlock.ACTIVE) && !limited) {
+            drumAngle = (drumAngle - dt * DRUM_SPEED) % 360F;
+        }
+        return drumAngle;
     }
 
     // ------------------------------------------------------------------ Anzeige

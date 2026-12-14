@@ -72,6 +72,10 @@ public final class BrassAnchor {
                 || AllCreativeModeTabs.BASE_CREATIVE_TAB.getKey().equals(event.getTabKey())) {
             event.accept(ModContent.BRASS_ANCHOR_ITEM.get());
         }
+        if (AllCreativeModeTabs.BASE_CREATIVE_TAB.getKey().equals(event.getTabKey())
+                || CreativeModeTabs.INGREDIENTS.equals(event.getTabKey())) {
+            event.accept(ModContent.RATCHET_MECHANISM.get());
+        }
     }
 
     private void onLevelTick(LevelTickEvent.Post event) {

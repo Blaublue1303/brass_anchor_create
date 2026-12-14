@@ -1,5 +1,7 @@
 {
   "block.brassanchor.brass_anchor": "Brass Anchor",
+  "item.brassanchor.ratchet_mechanism": "Ratchet Mechanism",
+  "item.brassanchor.incomplete_ratchet_mechanism": "Incomplete Ratchet Mechanism",
   "brassanchor.tooltip.1": "Keeps chunks loaded, including machines, crops and animals.",
   "brassanchor.tooltip.2": "Right-click: radius · Sneak: status · Redstone: off. Rides along on trains and ships.",
   "brassanchor.message.radius": "Loading area: %1$s×%1$s chunks (radius %2$s)",

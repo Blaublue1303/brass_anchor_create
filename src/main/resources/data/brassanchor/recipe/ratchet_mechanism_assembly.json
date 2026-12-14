@@ -1,0 +1,62 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:precision_mechanism"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "brassanchor:ratchet_mechanism"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "brassanchor:incomplete_ratchet_mechanism"
+        },
+        {
+          "item": "create:cogwheel"
+        }
+      ],
+      "results": [
+        {
+          "id": "brassanchor:incomplete_ratchet_mechanism"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "brassanchor:incomplete_ratchet_mechanism"
+        },
+        {
+          "item": "minecraft:chain"
+        }
+      ],
+      "results": [
+        {
+          "id": "brassanchor:incomplete_ratchet_mechanism"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "brassanchor:incomplete_ratchet_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "brassanchor:incomplete_ratchet_mechanism"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "brassanchor:incomplete_ratchet_mechanism"
+  }
+}
