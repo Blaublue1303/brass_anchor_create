@@ -3,7 +3,8 @@ name: Release
 # Neue Version veroeffentlichen: Version in gradle.properties und CHANGELOG.md eintragen,
 # committen, dann ein Tag wie "v0.1.1" pushen. Der Workflow baut das Jar, haengt es an ein
 # GitHub-Release und laedt es auf CurseForge hoch.
-# Voraussetzung: Repository-Secret CURSEFORGE_TOKEN und curseforge_project_id in gradle.properties.
+# Voraussetzung: Repository-Secret CURSEFORGE_TOKEN (CurseForge > Account > API Tokens).
+# Die Projekt-ID 1824301 steht schon in gradle.properties. Ohne Secret laeuft nur ein Probelauf.
 
 on:
   push:
