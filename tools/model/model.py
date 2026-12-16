@@ -1,6 +1,6 @@
 # Baut die Block-/Item-Modelle der Ankerwinde als JSON
 import json, sys, copy
-def box(name, f, t, tex, uv=None, faces=('north','south','east','west','up','down'), rot=None, cull=None):
+def box(name, f, t, tex, uv=None, faces=('north','south','east','west','up','down'), rot=None, cull=None, frot=None):
     e = {"name": name, "from": list(f), "to": list(t), "faces": {}}
     for d in faces:
         tx = tex[d] if isinstance(tex, dict) else tex
@@ -8,6 +8,7 @@ def box(name, f, t, tex, uv=None, faces=('north','south','east','west','up','dow
         fc = {"texture": tx}
         if uv and d in uv: fc["uv"] = uv[d]
         if cull and d in cull: fc["cullface"] = d
+        if frot and d in frot: fc["rotation"] = frot[d]
         e["faces"][d] = fc
     if rot: e["rotation"] = rot
     return e
@@ -42,10 +43,14 @@ def static_parts(active):
         uv={d:[12,0,14,2] for d in ('north','south','east','west','up','down')},
         rot={"angle": -22.5, "axis": "x", "origin": [12.5,15,12.5]}))
     # Kette vom Trommelrand hinunter ins Klueseloch
-    for ang in (45, -45):
-        els.append(box("chain", (6.5,10,3), (9.5,13,3), {"north":"#chain","south":"#chain"},
-            uv={'north':[0,0,3,3],'south':[0,0,3,3]}, faces=('north','south'),
-            rot={"angle": ang, "axis": "y", "origin": [8,11,3]}))
+    # Zwei gekreuzte Flaechen wie die Vanilla-Kette, um 45 Grad zur Trommel geneigt: sie beginnt im
+    # Klueseloch und endet in der Trommel (bis 0.2.0 stand sie senkrecht mit Abstand zur Trommel in der Luft)
+    L = 4.4
+    chain_rot = {"angle": 45, "axis": "x", "origin": [8,10,3]}
+    els.append(box("chain", (6.5,9.5,3), (9.5,9.5+L,3), {"north":"#chain","south":"#chain"},
+        uv={'north':[0,0,3,L],'south':[0,0,3,L]}, faces=('north','south'), rot=chain_rot))
+    els.append(box("chain", (8,9.5,1.5), (8,9.5+L,4.5), {"east":"#chain","west":"#chain"},
+        uv={'east':[3,0,6,L],'west':[3,0,6,L]}, faces=('east','west'), rot=chain_rot))
     # Bremshebel vorne rechts: aktiv = unten (Bremse fest, Anker haelt), aus = oben
     angle = 45 if active else -45
     lever_rot = {"angle": angle, "axis": "x", "origin": [13.5,10,2.5]}
@@ -63,7 +68,10 @@ def drum_parts():
     # Welle (Create-Welle, 4x4) ueber die ganze Breite
     els.append(box("shaft", (0,cy-2,cz-2), (16,cy+2,cz+2),
         {'north':"#axis",'south':"#axis",'up':"#axis",'down':"#axis",'east':"#axis_top",'west':"#axis_top"},
-        uv={'north':[0,6,16,10],'south':[0,6,16,10],'up':[0,6,16,10],'down':[0,6,16,10],'east':[6,6,10,10],'west':[6,6,10,10]}))
+        # Creates Wellen-Textur ist ein senkrechter Streifen (u 6..10); die Welle liegt waagerecht,
+        # also Streifen nehmen und um 90 Grad drehen (bis 0.2.0 war hier der durchsichtige Teil, die Welle unsichtbar)
+        uv={'north':[6,0,10,16],'south':[6,0,10,16],'up':[6,0,10,16],'down':[6,0,10,16],'east':[6,6,10,10],'west':[6,6,10,10]},
+        frot={'north':90,'south':90,'up':90,'down':90}))
     # Trommel (Achteck aus 2 Boxen) mit Kettenwicklung
     for i, ang in enumerate((0, 22.5, 45, -22.5)):
         r = 2.6 - 0.02*i

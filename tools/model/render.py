@@ -81,6 +81,8 @@ def elements_world(model, xform=None):
                 P = (P-o) @ R.T + o; N = R @ N
             if xform: P, N = xform(P, N)
             UV = [(uv[0],uv[1]),(uv[2],uv[1]),(uv[2],uv[3]),(uv[0],uv[3])]
+            k = fc.get('rotation', 0) // 90          # Textur-Drehung der Flaeche wie in Minecraft
+            UV = UV[k:] + UV[:k]
             faces.append((P, UV, tex(resolve(fc['texture'])), N))
     return faces
 
