@@ -14,6 +14,16 @@ def wheel():
         rot = {"angle": ang, "axis": "z", "origin": [CX, CY, 8]} if ang else None
         els.append(box("rim", (CX - a, CY - s, 7), (CX + a, CY + s, 9), '#edge', uv=[0, 4, 2, 12], faces=('east', 'west'), rot=rot))
         els.append(box("rim", (CX - s, CY - a, 7), (CX + s, CY + a, 9), '#edge', uv=[0, 4, 2, 12], faces=('up', 'down'), rot=rot))
+    # Fuellflaechen knapp hinter den runden Flaechen: Die 16-px-Textur ist am Rand pixelig; wo sie
+    # durchsichtig ist, sieht man jetzt die Randfarbe statt durch das Rad (vier Streifen = Achteck des Rands)
+    k = 0
+    for ang in (0, 45):
+        rot = {"angle": ang, "axis": "z", "origin": [CX, CY, 8]} if ang else None
+        for (hx, hy) in ((a, s), (s, a)):
+            k += 1
+            e = 0.01 * k
+            els.append(box("fill", (CX - hx, CY - hy, 7 + e), (CX + hx, CY + hy, 7 + e), {'north': '#edge'}, uv={'north': [0, 0, 2, 2]}, faces=('north',), rot=rot))
+            els.append(box("fill", (CX - hx, CY - hy, 9 - e), (CX + hx, CY + hy, 9 - e), {'south': '#edge'}, uv={'south': [0, 0, 2, 2]}, faces=('south',), rot=rot))
     # Welle durch die Mitte
     els.append(box("hub", (CX - 1.5, CY - 1.5, 5.5), (CX + 1.5, CY + 1.5, 10.5),
                    {'north': '#axis_top', 'south': '#axis_top', 'east': '#axis', 'west': '#axis', 'up': '#axis', 'down': '#axis'},
@@ -36,7 +46,14 @@ def pawl():
             box("pawl_pin", (12.4, 12.4, 6.8), (14, 14, 9.2), '#axis_top', uv=[6, 6, 10, 10])]
 
 def chain():
-    return [box("chain", (11.5, 0, 8), (14.5, 5, 8), {'north': '#chain', 'south': '#chain'}, uv=[6.5, 0, 9.5, 5], faces=('north', 'south'))]
+    # Kette laeuft vom Rad nach unten (bis 0.2.0 hing sie frei neben dem Rad in der Luft)
+    x = CX + 2.5
+    top = CY - math.sqrt(R * R - 2.5 * 2.5) + 0.6
+    # zwei gekreuzte Flaechen wie die Vanilla-Kette (Glieder in u 0..3 und 3..6 der Textur)
+    return [box("chain", (x - 1.5, 0, 8), (x + 1.5, top, 8), {'north': '#chain', 'south': '#chain'},
+                uv={'north': [0, 0, 3, top], 'south': [0, 0, 3, top]}, faces=('north', 'south')),
+            box("chain", (x, 0, 6.5), (x, top, 9.5), {'east': '#chain', 'west': '#chain'},
+                uv={'east': [3, 0, 6, top], 'west': [3, 0, 6, top]}, faces=('east', 'west'))]
 
 def face_texture(path):
     """Runde Sperrrad-Flaeche (Ecken durchsichtig), damit das Rad im 3D-Item rund aussieht"""

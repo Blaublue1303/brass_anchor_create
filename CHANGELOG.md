@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1]
+
+Made with the help of AI (Claude by Anthropic).
+
+**Models without gaps**
+- The shaft through the windlass is visible again. It used the transparent part of Create's shaft texture, so you could look through it between the bearings and the drum.
+- The chain now runs from the hawse hole up into the drum instead of floating in the air in front of it (two crossed planes like the vanilla chain).
+- Ratchet mechanism item: the round faces no longer show small holes at the pixelated edge, and the chain hangs from the wheel instead of floating next to it.
+- No gameplay changes; the drum turns exactly as in 0.2.0.
+
 ## [0.2.0]
 
 Made with the help of AI (Claude by Anthropic), including code, textures, 3D model and logo. First public release.
