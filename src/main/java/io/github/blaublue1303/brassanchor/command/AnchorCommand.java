@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 
 import io.github.blaublue1303.brassanchor.loading.AnchorManager;
 import net.minecraft.ChatFormatting;
@@ -15,7 +16,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.commands.arguments.StringArgument;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -45,11 +46,11 @@ public final class AnchorCommand {
                                         .executes(ctx -> list(ctx.getSource(),
                                                 DimensionArgument.getDimension(ctx, "dimension"), null))))
                         .then(Commands.literal("owner")
-                                .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("player", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                                 ctx.getSource().getOnlinePlayerNames(), builder))
                                         .executes(ctx -> list(ctx.getSource(), null,
-                                                StringArgument.getString(ctx, "player")))))));
+                                                StringArgumentType.getString(ctx, "player")))))));
     }
 
     /** Eine Zeile der Liste: Art des Ankers, Position und Besitzer. */
