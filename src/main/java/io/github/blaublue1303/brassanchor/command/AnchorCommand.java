@@ -1,16 +1,22 @@
 package io.github.blaublue1303.brassanchor.command;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 
 import io.github.blaublue1303.brassanchor.loading.AnchorManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.DimensionArgument;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -18,10 +24,12 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
- * /brassanchor list: zeigt pro Dimension alle aktiven Anker (stehend, auf Contraptions und Zuegen, auf Schiffen)
- * mit Position und Besitzer. Ein Klick auf eine Position schlaegt einen Teleport-Befehl vor (OP-Level 2).
+ * /brassanchor list [dimension &lt;id&gt; | owner &lt;name&gt;]: zeigt pro Dimension alle aktiven Anker (stehend,
+ * auf Contraptions und Zuegen, auf Schiffen) mit Position und Besitzer. Mit einem Filter nur die Anker einer
+ * Dimension oder eines Besitzers. Ein Klick auf eine Position schlaegt einen Teleport-Befehl vor (OP-Level 2).
  */
 public final class AnchorCommand {
     private static final int MAX_LINES = 20;
@@ -31,45 +39,109 @@ public final class AnchorCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("brassanchor")
                 .requires(src -> src.hasPermission(2))
-                .then(Commands.literal("list").executes(ctx -> {
-                    CommandSourceStack src = ctx.getSource();
-                    MinecraftServer server = src.getServer();
-                    int total = 0;
-                    for (ServerLevel level : server.getAllLevels()) {
-                        AnchorManager m = AnchorManager.get(level);
-                        int anchors = m.staticCount() + m.sableCount() + m.movingCount();
-                        if (anchors == 0) {
-                            continue;
-                        }
-                        total += anchors;
-                        String dim = level.dimension().location().toString();
-                        src.sendSuccess(() -> Component.translatable("brassanchor.command.level",
-                                dim, m.staticCount(), m.movingCount(),
-                                m.sableCount(), m.loadedChunkCount()).withStyle(ChatFormatting.GOLD), false);
+                .then(Commands.literal("list")
+                        .executes(ctx -> list(ctx.getSource(), null, null))
+                        .then(Commands.literal("dimension")
+                                .then(Commands.argument("dimension", DimensionArgument.dimension())
+                                        .executes(ctx -> list(ctx.getSource(),
+                                                DimensionArgument.getDimension(ctx, "dimension"), null))))
+                        .then(Commands.literal("owner")
+                                .then(Commands.argument("player", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                ctx.getSource().getOnlinePlayerNames(), builder))
+                                        .executes(ctx -> list(ctx.getSource(), null,
+                                                StringArgumentType.getString(ctx, "player")))))));
+    }
 
-                        int[] shown = {0};
-                        for (BlockPos pos : m.staticPositions()) {
-                            if (!line(src, shown, () -> entry(server, dim, "brassanchor.command.standing", pos, m.placerAt(pos)))) {
-                                break;
-                            }
-                        }
-                        for (BlockPos pos : m.sablePositions()) {
-                            if (!line(src, shown, () -> entry(server, dim, "brassanchor.command.ship", pos, m.placerAt(pos)))) {
-                                break;
-                            }
-                        }
-                        for (AnchorManager.MovingInfo info : m.movingAnchors()) {
-                            BlockPos center = new BlockPos(info.chunkX() * 16 + 8, level.getSeaLevel(), info.chunkZ() * 16 + 8);
-                            if (!line(src, shown, () -> entry(server, dim, "brassanchor.command.moving", center, info.placer()))) {
-                                break;
-                            }
-                        }
-                    }
-                    if (total == 0) {
-                        src.sendSuccess(() -> Component.translatable("brassanchor.command.none"), false);
-                    }
-                    return total;
-                })));
+    /** Eine Zeile der Liste: Art des Ankers, Position und Besitzer. */
+    private record Row(String kindKey, BlockPos pos, @Nullable UUID placer) {}
+
+    private static int list(CommandSourceStack src, @Nullable ServerLevel only, @Nullable String ownerName) {
+        MinecraftServer server = src.getServer();
+        boolean filtered = ownerName != null;
+        UUID owner = null;
+        if (ownerName != null) {
+            owner = resolveOwner(server, ownerName);
+            if (owner == null) {
+                src.sendFailure(Component.translatable("brassanchor.command.unknown_player", ownerName));
+                return 0;
+            }
+        }
+
+        int total = 0;
+        Iterable<ServerLevel> levels = only != null ? List.of(only) : server.getAllLevels();
+        for (ServerLevel level : levels) {
+            AnchorManager m = AnchorManager.get(level);
+            List<Row> rows = new ArrayList<>();
+            int standing = 0;
+            int ships = 0;
+            int moving = 0;
+            for (BlockPos pos : m.staticPositions()) {
+                UUID placer = m.placerAt(pos);
+                if (matches(owner, placer)) {
+                    rows.add(new Row("brassanchor.command.standing", pos, placer));
+                    standing++;
+                }
+            }
+            for (BlockPos pos : m.sablePositions()) {
+                UUID placer = m.placerAt(pos);
+                if (matches(owner, placer)) {
+                    rows.add(new Row("brassanchor.command.ship", pos, placer));
+                    ships++;
+                }
+            }
+            for (AnchorManager.MovingInfo info : m.movingAnchors()) {
+                if (matches(owner, info.placer())) {
+                    BlockPos center = new BlockPos(info.chunkX() * 16 + 8, level.getSeaLevel(), info.chunkZ() * 16 + 8);
+                    rows.add(new Row("brassanchor.command.moving", center, info.placer()));
+                    moving++;
+                }
+            }
+            if (rows.isEmpty()) {
+                continue;
+            }
+            total += rows.size();
+            String dim = level.dimension().location().toString();
+            int standingN = standing;
+            int movingN = moving;
+            int shipsN = ships;
+            if (filtered) {
+                src.sendSuccess(() -> Component.translatable("brassanchor.command.level_filtered",
+                        dim, standingN, movingN, shipsN).withStyle(ChatFormatting.GOLD), false);
+            } else {
+                int chunks = m.loadedChunkCount();
+                src.sendSuccess(() -> Component.translatable("brassanchor.command.level",
+                        dim, standingN, movingN, shipsN, chunks).withStyle(ChatFormatting.GOLD), false);
+            }
+
+            int[] shown = {0};
+            for (Row row : rows) {
+                if (!line(src, shown, () -> entry(dim, row.kindKey(), row.pos(), row.placer(), server))) {
+                    break;
+                }
+            }
+        }
+        if (total == 0) {
+            src.sendSuccess(() -> Component.translatable(filtered
+                    ? "brassanchor.command.none_filtered" : "brassanchor.command.none"), false);
+        }
+        return total;
+    }
+
+    /** Passt der Anker zum Besitzer-Filter? Ohne Filter passt jeder. */
+    private static boolean matches(@Nullable UUID owner, @Nullable UUID placer) {
+        return owner == null || owner.equals(placer);
+    }
+
+    /** Besitzer per Name: zuerst die Spieler, die gerade online sind, dann der Profil-Cache des Servers. */
+    @Nullable
+    private static UUID resolveOwner(MinecraftServer server, String name) {
+        ServerPlayer online = server.getPlayerList().getPlayerByName(name);
+        if (online != null) {
+            return online.getUUID();
+        }
+        var cache = server.getProfileCache();
+        return cache == null ? null : cache.get(name).map(GameProfile::getId).orElse(null);
     }
 
     /** Schreibt eine Zeile, solange das Limit nicht erreicht ist. */
@@ -82,7 +154,7 @@ public final class AnchorCommand {
         return true;
     }
 
-    private static Component entry(MinecraftServer server, String dim, String kindKey, BlockPos pos, @Nullable UUID placer) {
+    private static Component entry(String dim, String kindKey, BlockPos pos, @Nullable UUID placer, MinecraftServer server) {
         String tp = "/execute in " + dim + " run tp @s " + pos.getX() + " " + (pos.getY() + 1) + " " + pos.getZ();
         MutableComponent coords = Component.literal(pos.toShortString()).withStyle(style -> style
                 .withColor(ChatFormatting.AQUA)

@@ -79,6 +79,33 @@ public final class BrassAnchorGameTests {
         });
     }
 
+    /** Die Chunk-Zahl im Goggles-Tooltip und im Status ist (2r+1)², fuer jeden Radius. */
+    @GameTest(template = EMPTY, timeoutTicks = 20)
+    public static void chunkCountIsSquareOfSideLength(GameTestHelper helper) {
+        helper.assertTrue(BrassAnchorBlockEntity.chunkCount(0) == 1, "radius 0 loads 1 chunk");
+        helper.assertTrue(BrassAnchorBlockEntity.chunkCount(1) == 9, "radius 1 loads 3x3 chunks");
+        helper.assertTrue(BrassAnchorBlockEntity.chunkCount(2) == 25, "radius 2 loads 5x5 chunks");
+        for (int r = 0; r <= 8; r++) {
+            int side = BrassAnchorBlockEntity.sideLength(r);
+            helper.assertTrue(BrassAnchorBlockEntity.chunkCount(r) == side * side, "chunk count must be side squared, radius " + r);
+        }
+        helper.succeed();
+    }
+
+    /** Die Option announceLimitToOwner ist standardmaessig an und laesst sich lesen und umschalten. */
+    @GameTest(template = EMPTY, timeoutTicks = 20)
+    public static void announceLimitConfigDefaultsOn(GameTestHelper helper) {
+        helper.assertTrue(AnchorConfig.ANNOUNCE_LIMIT_TO_OWNER.getDefault(), "announceLimitToOwner should default to true");
+        boolean before = AnchorConfig.announceLimitToOwner();
+        AnchorConfig.ANNOUNCE_LIMIT_TO_OWNER.set(false);
+        try {
+            helper.assertFalse(AnchorConfig.announceLimitToOwner(), "setting false should turn the owner message off");
+        } finally {
+            AnchorConfig.ANNOUNCE_LIMIT_TO_OWNER.set(before);
+        }
+        helper.succeed();
+    }
+
     /**
      * Limit pro Spieler: der zweite Anker desselben Spielers wartet und startet, sobald der erste weg ist.
      * Ein Contraption-Anker desselben Spielers zaehlt mit (B1) und darf dann ebenfalls nicht laden.

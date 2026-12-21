@@ -75,6 +75,7 @@ public class BrassAnchorBlock extends BaseEntityBlock implements IWrenchable {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide && placer instanceof Player player && level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity anchor) {
             anchor.setPlacer(player.getUUID());
+            anchor.setPlacerName(player.getGameProfile().getName());
             AnchorManager.get((ServerLevel) level).requestUpdate(pos);
         }
     }

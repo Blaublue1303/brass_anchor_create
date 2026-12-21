@@ -26,11 +26,15 @@ import java.util.List;
 public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleInformation {
     public static final String RADIUS_KEY = "Radius";
     public static final String PLACER_KEY = "Placer";
+    public static final String PLACER_NAME_KEY = "PlacerName";
 
     private int radius = -1;
     /** Spieler, der den Anker platziert hat (fuer das Limit pro Spieler und /brassanchor list). */
     @org.jetbrains.annotations.Nullable
     private java.util.UUID placer;
+    /** Name des Besitzers zum Anzeigen (Goggles, Status). Wird mit dem Anker gespeichert und gesendet. */
+    @org.jetbrains.annotations.Nullable
+    private String placerName;
     private boolean limited;
     private boolean chunkUnloading;
 
@@ -64,6 +68,18 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         setChanged();
     }
 
+    @org.jetbrains.annotations.Nullable
+    public String getPlacerName() {
+        return placerName;
+    }
+
+    public void setPlacerName(@org.jetbrains.annotations.Nullable String name) {
+        if (!java.util.Objects.equals(this.placerName, name)) {
+            this.placerName = name;
+            changed();
+        }
+    }
+
     public boolean isLimited() {
         return limited;
     }
@@ -84,6 +100,12 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
 
     public static int sideLength(int radius) {
         return 2 * radius + 1;
+    }
+
+    /** Anzahl der Chunks, die ein Anker mit diesem Radius laedt: (2r+1)². */
+    public static int chunkCount(int radius) {
+        int side = sideLength(radius);
+        return side * side;
     }
 
     // ------------------------------------------------------------------ Lebenszyklus
@@ -127,6 +149,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (placer != null) {
             tag.putUUID(PLACER_KEY, placer);
         }
+        if (placerName != null) {
+            tag.putString(PLACER_NAME_KEY, placerName);
+        }
     }
 
     @Override
@@ -139,6 +164,7 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (tag.hasUUID(PLACER_KEY)) {
             placer = tag.getUUID(PLACER_KEY);
         }
+        placerName = tag.contains(PLACER_NAME_KEY) ? tag.getString(PLACER_NAME_KEY) : null;
     }
 
     @Override
@@ -146,6 +172,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         CompoundTag tag = new CompoundTag();
         tag.putInt(RADIUS_KEY, getRadius());
         tag.putBoolean("Limited", limited);
+        if (placerName != null) {
+            tag.putString(PLACER_NAME_KEY, placerName);
+        }
         return tag;
     }
 
@@ -178,7 +207,8 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
 
     // ------------------------------------------------------------------ Anzeige
 
-    public MutableComponent statusLine() {
+    /** Zustand in einer Zeile: an, aus oder wartet auf ein Limit. */
+    public MutableComponent stateLine() {
         int r = getRadius();
         if (!getBlockState().getValue(BrassAnchorBlock.ACTIVE)) {
             return Component.translatable("brassanchor.status.off").withStyle(ChatFormatting.RED);
@@ -186,14 +216,34 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (limited) {
             return Component.translatable("brassanchor.status.limited").withStyle(ChatFormatting.RED);
         }
-        return Component.translatable("brassanchor.status.on", sideLength(r), sideLength(r) * sideLength(r))
+        return Component.translatable("brassanchor.status.on", sideLength(r), chunkCount(r))
                 .withStyle(ChatFormatting.GREEN);
+    }
+
+    /** Status fuer den Schleichen-Rechtsklick: Zustand, dahinter der Besitzer, falls bekannt. */
+    public MutableComponent statusLine() {
+        MutableComponent line = stateLine();
+        if (placerName != null) {
+            line.append(Component.literal(" · ")).append(ownerLine());
+        }
+        return line;
+    }
+
+    /** Besitzer als Text, grau. */
+    public MutableComponent ownerLine() {
+        return Component.translatable("brassanchor.status.owner", placerName).withStyle(ChatFormatting.GRAY);
     }
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        int r = getRadius();
         tooltip.add(Component.literal("    ").append(Component.translatable("brassanchor.goggles.title")));
-        tooltip.add(Component.literal("    ").append(statusLine()));
+        tooltip.add(Component.literal("    ").append(stateLine()));
+        tooltip.add(Component.literal("    ").append(Component.translatable("brassanchor.goggles.chunks",
+                sideLength(r), chunkCount(r)).withStyle(ChatFormatting.GRAY)));
+        if (placerName != null) {
+            tooltip.add(Component.literal("    ").append(ownerLine()));
+        }
         tooltip.add(Component.literal("    ").append(Component.translatable("brassanchor.goggles.ticking")
                 .withStyle(ChatFormatting.GRAY)));
         return true;

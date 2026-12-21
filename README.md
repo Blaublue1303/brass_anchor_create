@@ -13,7 +13,7 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.x** (ab
 - **Sable-Schiffe:** Ein Anker auf einem Schiff hält das Schiff geladen und lädt die Umgebung im eingestellten Radius. Ab Sable 2.0 nutzt er Sables eigenes Lade-Ticket, dann bleibt das Schiff auch über Neustarts geladen. Ältere Sable-Versionen funktionieren ebenfalls, dort wacht das Schiff nach einem Neustart erst wieder auf, wenn ein Spieler in die Nähe kommt.
 - **Create-Brille:** Mit der Engineer's Goggles siehst du Status und Ladebereich.
 - **Schraubenschlüssel:** drehen und schleichend abbauen wie bei Create-Blöcken.
-- **Admin-Befehl:** `/brassanchor list` zeigt pro Dimension Anker und Chunks, dazu jeden Anker (stehend, auf Schiffen, auf Contraptions) mit Besitzer; Klick auf die Koordinaten schlägt einen Teleport-Befehl vor.
+- **Admin-Befehl:** `/brassanchor list` zeigt pro Dimension Anker und Chunks, dazu jeden Anker (stehend, auf Schiffen, auf Contraptions) mit Besitzer; mit `list dimension <dim>` oder `list owner <Spieler>` filtern; Klick auf die Koordinaten schlägt einen Teleport-Befehl vor.
 - **Limits:** pro Dimension (zählt alle Anker, auch bewegte) und pro Spieler (`maxAnchorsPerPlayer`, Standard aus). Anker über dem Limit warten und starten von selbst.
 - **Ponder:** Mit W über dem Anker erklärt eine Szene im Create-Stil, wie er funktioniert.
 - **Tests:** `./gradlew runGameTestServer` (läuft im CI).
@@ -68,6 +68,8 @@ Alle Rezepte erscheinen in JEI/EMI.
 | `loadOnContraptions` | true | Anker auf Contraptions und Zügen laden mit |
 | `loadOnSableShips` | true | Anker auf Sable-Schiffen laden mit |
 | `maxAnchorsPerDimension` | 0 | Limit pro Dimension, 0 = unbegrenzt |
+| `maxAnchorsPerPlayer` | 0 | Limit pro Spieler und Dimension, 0 = unbegrenzt |
+| `announceLimitToOwner` | true | Besitzer (wenn online) bekommt eine Hotbar-Meldung, wenn sein Anker wegen eines Limits wartet oder wieder startet |
 
 ## Bauen
 
