@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0]
+
+Made with the help of AI (Claude by Anthropic).
+
+**Status and goggles**
+- Engineer's Goggles tooltip and the sneak right-click status show the chunk count (radius 1 = 3×3 = 9 chunks), the owner's name and whether the anchor is waiting for a limit.
+- The owner's name is saved when the anchor is placed. Anchors placed with an older version show no owner until they are placed again.
+- The limit status now reads "Waiting: anchor limit reached" instead of "Inactive".
+
+**Owner messages**
+- New server config `announceLimitToOwner` (default `true`): when an anchor starts waiting because of a limit, or starts again, its owner gets a message above the hotbar. Only owners who are online get it.
+
+**Admin command**
+- `/brassanchor list dimension <dimension>` shows only the anchors in one dimension.
+- `/brassanchor list owner <player>` shows only the anchors of one player (online players first, then the server's name cache).
+- Plain `/brassanchor list` works as before.
+
 ## [0.2.1]
 
 Made with the help of AI (Claude by Anthropic).

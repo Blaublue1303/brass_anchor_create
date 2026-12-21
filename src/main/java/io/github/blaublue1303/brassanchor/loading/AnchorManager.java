@@ -7,12 +7,15 @@ import io.github.blaublue1303.brassanchor.block.BrassAnchorBlockEntity;
 import io.github.blaublue1303.brassanchor.compat.sable.SableCompat;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -148,7 +151,7 @@ public final class AnchorManager extends SavedData {
                     rememberPlacer(pos, placer);
                     SableCompat.register(level, this, pos, radius);
                 }
-                markLimited(anchor, pos, !ok);
+                markLimited(level, anchor, pos, !ok);
                 continue;
             }
 
@@ -158,17 +161,42 @@ public final class AnchorManager extends SavedData {
                 ChunkPos c = new ChunkPos(pos);
                 setStatic(level, pos, square(c.x, c.z, radius));
             }
-            markLimited(anchor, pos, !ok);
+            markLimited(level, anchor, pos, !ok);
         }
     }
 
-    private void markLimited(BrassAnchorBlockEntity anchor, BlockPos pos, boolean isLimited) {
+    private void markLimited(ServerLevel level, BrassAnchorBlockEntity anchor, BlockPos pos, boolean isLimited) {
         if (isLimited) {
             limited.add(pos.immutable());
         } else {
             limited.remove(pos);
         }
+        boolean wasLimited = anchor.isLimited();
         anchor.setLimited(isLimited);
+        if (wasLimited != isLimited) {
+            announceToOwner(level, anchor.getPlacer(), pos, isLimited);
+        }
+    }
+
+    /**
+     * Hotbar-Meldung an den Besitzer, wenn sein Anker wegen eines Limits wartet oder wieder startet.
+     * Nur fuer Besitzer, die gerade online sind, und nur, solange {@link AnchorConfig#announceLimitToOwner()} an ist.
+     */
+    private static void announceToOwner(ServerLevel level, @Nullable UUID owner, BlockPos pos, boolean isLimited) {
+        if (owner == null || !AnchorConfig.announceLimitToOwner()) {
+            return;
+        }
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
+        if (player == null) {
+            return;
+        }
+        if (isLimited) {
+            player.displayClientMessage(Component.translatable("brassanchor.message.limited", pos.toShortString())
+                    .withStyle(ChatFormatting.RED), true);
+        } else {
+            player.displayClientMessage(Component.translatable("brassanchor.message.resumed", pos.toShortString())
+                    .withStyle(ChatFormatting.GREEN), true);
+        }
     }
 
     private boolean isKnown(BlockPos pos) {

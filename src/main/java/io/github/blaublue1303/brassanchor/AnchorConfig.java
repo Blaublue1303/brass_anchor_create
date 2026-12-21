@@ -12,6 +12,7 @@ public final class AnchorConfig {
     public static final ModConfigSpec.BooleanValue SABLE;
     public static final ModConfigSpec.IntValue MAX_ANCHORS_PER_DIMENSION;
     public static final ModConfigSpec.IntValue MAX_ANCHORS_PER_PLAYER;
+    public static final ModConfigSpec.BooleanValue ANNOUNCE_LIMIT_TO_OWNER;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -28,6 +29,9 @@ public final class AnchorConfig {
         MAX_ANCHORS_PER_PLAYER = b.comment("Maximum number of active anchors per player in each dimension, counting standing anchors, anchors on contraptions and trains and anchors on ships (0 = unlimited).",
                         "DE: Hoechstzahl aktiver Anker pro Spieler und Dimension, inklusive Anker auf Contraptions, Zuegen und Schiffen (0 = unbegrenzt).")
                 .defineInRange("maxAnchorsPerPlayer", 0, 0, 100000);
+        ANNOUNCE_LIMIT_TO_OWNER = b.comment("Tell the owner in the action bar when an anchor starts waiting because of a limit, and when it starts again. Only online owners are told.",
+                        "DE: Besitzer per Hotbar-Meldung benachrichtigen, wenn sein Anker wegen eines Limits wartet und wenn er wieder startet. Nur Besitzer, die online sind, bekommen sie.")
+                .define("announceLimitToOwner", true);
         SPEC = b.build();
     }
 
@@ -55,6 +59,10 @@ public final class AnchorConfig {
 
     public static int maxAnchorsPerPlayer() {
         return SPEC.isLoaded() ? MAX_ANCHORS_PER_PLAYER.get() : 0;
+    }
+
+    public static boolean announceLimitToOwner() {
+        return SPEC.isLoaded() ? ANNOUNCE_LIMIT_TO_OWNER.get() : ANNOUNCE_LIMIT_TO_OWNER.getDefault();
     }
 
     private AnchorConfig() {}
