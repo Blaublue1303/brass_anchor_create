@@ -15,6 +15,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
@@ -44,6 +45,11 @@ public final class BrassAnchor {
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::addCreativeTabItems);
         container.registerConfig(ModConfig.Type.SERVER, AnchorConfig.SPEC);
+        modBus.addListener((ModConfigEvent.Reloading event) -> {
+            if (event.getConfig().getSpec() == AnchorConfig.SPEC) {
+                AnchorManager.configChanged();
+            }
+        });
 
         if (ModList.get().isLoaded("sable")) {
             // Jede Sable-Version wird akzeptiert. Passt die API nicht, laeuft die Mod ohne Sable-Teil weiter.

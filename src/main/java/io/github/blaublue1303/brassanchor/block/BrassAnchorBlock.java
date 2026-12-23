@@ -17,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -111,6 +112,7 @@ public class BrassAnchorBlock extends BaseEntityBlock implements IWrenchable {
         if (active != state.getValue(ACTIVE)) {
             level.setBlock(pos, state.setValue(ACTIVE, active), Block.UPDATE_CLIENTS);
             AnchorManager.get((ServerLevel) level).requestUpdate(pos);
+            level.updateNeighbourForOutputSignal(pos, this);
             // Bremshebel klappt um, die Kette ruckt
             level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, active ? 0.9F : 0.7F);
             level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.4F, active ? 0.6F : 0.5F);
@@ -129,6 +131,10 @@ public class BrassAnchorBlock extends BaseEntityBlock implements IWrenchable {
             player.displayClientMessage(anchor.statusLine(), true);
             return InteractionResult.SUCCESS;
         }
+        if (!anchor.mayChange(player)) {
+            denied(player, anchor);
+            return InteractionResult.SUCCESS;
+        }
         int max = AnchorConfig.maxRadius();
         int next = anchor.getRadius() >= max ? 0 : anchor.getRadius() + 1;
         anchor.setRadius(next);
@@ -137,6 +143,45 @@ public class BrassAnchorBlock extends BaseEntityBlock implements IWrenchable {
         player.displayClientMessage(Component.translatable("brassanchor.message.radius",
                 BrassAnchorBlockEntity.sideLength(next), next).withStyle(ChatFormatting.GOLD), true);
         return InteractionResult.SUCCESS;
+    }
+
+    private static void denied(Player player, BrassAnchorBlockEntity anchor) {
+        player.displayClientMessage(Component.translatable("brassanchor.message.not_owner",
+                anchor.getPlacerName() == null ? "?" : anchor.getPlacerName()).withStyle(ChatFormatting.RED), true);
+    }
+
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        return wrenchDenied(context) ? InteractionResult.FAIL : IWrenchable.super.onWrenched(state, context);
+    }
+
+    @Override
+    public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+        return wrenchDenied(context) ? InteractionResult.FAIL : IWrenchable.super.onSneakWrenched(state, context);
+    }
+
+    private static boolean wrenchDenied(UseOnContext context) {
+        Player player = context.getPlayer();
+        if (player == null || !(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof BrassAnchorBlockEntity anchor)
+                || anchor.mayChange(player)) {
+            return false;
+        }
+        if (!context.getLevel().isClientSide) {
+            denied(player, anchor);
+        }
+        return true;
+    }
+
+    /** Komparator: 0, wenn der Anker nichts laedt, sonst Radius + 1. */
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity anchor && anchor.isLoadingChunks()
+                ? Math.min(15, anchor.getRadius() + 1) : 0;
     }
 
     @Override

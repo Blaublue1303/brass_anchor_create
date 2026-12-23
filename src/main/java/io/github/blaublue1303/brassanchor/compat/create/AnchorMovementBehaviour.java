@@ -77,7 +77,10 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
             }
         } else if (++s.idleTicks >= 100) {
             s.idleTicks = 0;
-            manager.touchMoving(level, s.owner);
+            if (!manager.touchMoving(level, s.owner)) {
+                // Eintrag ist abgelaufen oder wurde entfernt: beim naechsten Tick neu anmelden
+                s.chunk = Long.MIN_VALUE;
+            }
         }
     }
 

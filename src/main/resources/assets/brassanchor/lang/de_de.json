@@ -29,5 +29,8 @@
   "brassanchor.ponder.brass_anchor.text_3": "Rechtsklick ändert den Radius, standardmäßig von 1×1 bis 5×5 Chunks",
   "brassanchor.ponder.brass_anchor.text_4": "Schleichen und Rechtsklick zeigt den Status",
   "brassanchor.ponder.brass_anchor.text_5": "Ein Redstone-Signal schaltet ihn ab, zum Beispiel damit eine Farm nur bei Bedarf läuft",
-  "brassanchor.ponder.brass_anchor.text_6": "Auf einer Contraption, einem Zug oder einem Sable-Schiff fährt er mit und lädt die Chunks um seine aktuelle Position"
+  "brassanchor.ponder.brass_anchor.text_6": "Auf einer Contraption, einem Zug oder einem Sable-Schiff fährt er mit und lädt die Chunks um seine aktuelle Position",
+  "brassanchor.status.owner_offline": "Pausiert: Besitzer ist offline",
+  "brassanchor.message.not_owner": "Dieser Messing-Anker gehört %1$s",
+  "brassanchor.command.paused": "Pausiert (Besitzer offline)"
 }

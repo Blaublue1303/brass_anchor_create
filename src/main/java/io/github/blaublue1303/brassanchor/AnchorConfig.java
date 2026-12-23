@@ -14,6 +14,9 @@ public final class AnchorConfig {
     public static final ModConfigSpec.IntValue MAX_ANCHORS_PER_PLAYER;
     public static final ModConfigSpec.BooleanValue ANNOUNCE_LIMIT_TO_OWNER;
 
+    public static final ModConfigSpec.BooleanValue REQUIRE_OWNER_ONLINE;
+    public static final ModConfigSpec.BooleanValue OWNER_ONLY_CHANGES;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         MAX_RADIUS = b.comment("Largest radius players can set, in chunks. 0 = only the anchor's own chunk, 2 = 5x5 chunks.", "DE: Groesster einstellbarer Radius in Chunks. 0 = nur der eigene Chunk, 2 = 5x5 Chunks.")
@@ -32,6 +35,12 @@ public final class AnchorConfig {
         ANNOUNCE_LIMIT_TO_OWNER = b.comment("Tell the owner in the action bar when an anchor starts waiting because of a limit, and when it starts again. Only online owners are told.",
                         "DE: Besitzer per Hotbar-Meldung benachrichtigen, wenn sein Anker wegen eines Limits wartet und wenn er wieder startet. Nur Besitzer, die online sind, bekommen sie.")
                 .define("announceLimitToOwner", true);
+        REQUIRE_OWNER_ONLINE = b.comment("Anchors only load while the player who placed them is online. Standing anchors and anchors on contraptions and trains pause; anchors on Sable ships are not affected.",
+                        "DE: Anker laden nur, solange ihr Besitzer online ist. Stehende Anker und Anker auf Contraptions und Zuegen pausieren; Anker auf Sable-Schiffen sind nicht betroffen.")
+                .define("requireOwnerOnline", false);
+        OWNER_ONLY_CHANGES = b.comment("Only the owner and operators can change the radius of an anchor or use the wrench on it. Does not stop others from mining it.",
+                        "DE: Nur Besitzer und Operatoren koennen den Radius aendern oder den Schraubenschluessel benutzen. Abbauen mit der Spitzhacke wird nicht verhindert.")
+                .define("ownerOnlyChanges", false);
         SPEC = b.build();
     }
 
@@ -63,6 +72,14 @@ public final class AnchorConfig {
 
     public static boolean announceLimitToOwner() {
         return SPEC.isLoaded() ? ANNOUNCE_LIMIT_TO_OWNER.get() : ANNOUNCE_LIMIT_TO_OWNER.getDefault();
+    }
+
+    public static boolean requireOwnerOnline() {
+        return SPEC.isLoaded() && REQUIRE_OWNER_ONLINE.get();
+    }
+
+    public static boolean ownerOnlyChanges() {
+        return SPEC.isLoaded() && OWNER_ONLY_CHANGES.get();
     }
 
     private AnchorConfig() {}

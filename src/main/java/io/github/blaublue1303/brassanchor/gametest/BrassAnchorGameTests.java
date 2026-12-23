@@ -143,4 +143,59 @@ public final class BrassAnchorGameTests {
             });
         });
     }
+
+    /** requireOwnerOnline: der Anker eines abwesenden Spielers pausiert und startet wieder, wenn die Option aus ist. */
+    @GameTest(template = EMPTY, timeoutTicks = 260, batch = "owner_online")
+    public static void anchorPausesWhileOwnerIsOffline(GameTestHelper helper) {
+        AnchorConfig.REQUIRE_OWNER_ONLINE.set(true);
+        AnchorManager manager = AnchorManager.get(helper.getLevel());
+        BlockPos abs = placeAnchor(helper, new BlockPos(1, 1, 1), UUID.randomUUID());
+        helper.runAfterDelay(3, () -> {
+            boolean paused = manager.knowsSleeping(abs) && !manager.knowsStatic(abs);
+            int signal = helper.getBlockState(new BlockPos(1, 1, 1)).getAnalogOutputSignal(helper.getLevel(), abs);
+            AnchorConfig.REQUIRE_OWNER_ONLINE.set(false);
+            helper.assertTrue(paused, "anchor of an offline owner should pause");
+            helper.assertTrue(signal == 0, "a paused anchor gives no comparator signal");
+            helper.succeedWhen(() -> {
+                helper.assertTrue(manager.knowsStatic(abs), "anchor should load again");
+                helper.assertFalse(manager.knowsSleeping(abs), "anchor should no longer be paused");
+            });
+        });
+    }
+
+    /** Der Komparator liest Radius + 1, solange der Anker laedt. */
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void comparatorReadsRadius(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 1, 1);
+        BlockPos abs = placeAnchor(helper, rel, UUID.randomUUID());
+        helper.runAfterDelay(3, () -> {
+            int signal = helper.getBlockState(rel).getAnalogOutputSignal(helper.getLevel(), abs);
+            helper.assertTrue(signal == AnchorConfig.defaultRadius() + 1, "comparator should read radius + 1, got " + signal);
+            helper.succeed();
+        });
+    }
+
+    /** Ein Contraption-Anker, der verschwindet, macht Platz fuer einen wartenden stehenden Anker. */
+    @GameTest(template = EMPTY, timeoutTicks = 60, batch = "contraption_slot")
+    public static void removedContraptionAnchorWakesWaitingAnchor(GameTestHelper helper) {
+        int before = AnchorConfig.MAX_ANCHORS_PER_PLAYER.get();
+        AnchorConfig.MAX_ANCHORS_PER_PLAYER.set(1);
+        UUID player = UUID.randomUUID();
+        UUID contraption = UUID.randomUUID();
+        AnchorManager manager = AnchorManager.get(helper.getLevel());
+        BlockPos anchorRel = new BlockPos(1, 1, 1);
+        manager.updateMoving(helper.getLevel(), contraption, ChunkPos.asLong(helper.absolutePos(anchorRel)), 1, false, player);
+        BlockPos abs = placeAnchor(helper, anchorRel, player);
+        helper.runAfterDelay(3, () -> {
+            boolean waited = !manager.knowsStatic(abs);
+            manager.removeMoving(helper.getLevel(), contraption);
+            helper.runAfterDelay(3, () -> {
+                boolean woke = manager.knowsStatic(abs);
+                AnchorConfig.MAX_ANCHORS_PER_PLAYER.set(before);
+                helper.assertTrue(waited, "anchor should wait while the contraption anchor uses the slot");
+                helper.assertTrue(woke, "anchor should start once the contraption anchor is gone");
+                helper.succeed();
+            });
+        });
+    }
 }

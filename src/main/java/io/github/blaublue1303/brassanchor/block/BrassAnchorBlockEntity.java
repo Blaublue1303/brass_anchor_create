@@ -36,6 +36,7 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     @org.jetbrains.annotations.Nullable
     private String placerName;
     private boolean limited;
+    private boolean ownerOffline;
     private boolean chunkUnloading;
 
     // Nur auf dem Client: Drehwinkel der Kettentrommel fuer den Renderer
@@ -89,6 +90,29 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
             this.limited = limited;
             changed();
         }
+    }
+
+    /** Pausiert, weil der Besitzer offline ist ({@code requireOwnerOnline}). */
+    public boolean isOwnerOffline() {
+        return ownerOffline;
+    }
+
+    public void setOwnerOffline(boolean ownerOffline) {
+        if (this.ownerOffline != ownerOffline) {
+            this.ownerOffline = ownerOffline;
+            changed();
+        }
+    }
+
+    /** Laedt dieser Anker gerade? */
+    public boolean isLoadingChunks() {
+        return getBlockState().getValue(BrassAnchorBlock.ACTIVE) && !limited && !ownerOffline;
+    }
+
+    /** Darf dieser Spieler den Anker verstellen? Immer ja, ausser {@code ownerOnlyChanges} ist an. */
+    public boolean mayChange(net.minecraft.world.entity.player.Player player) {
+        return !AnchorConfig.ownerOnlyChanges() || placer == null || placer.equals(player.getUUID())
+                || player.hasPermissions(2);
     }
 
     private void changed() {
@@ -164,6 +188,7 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (tag.hasUUID(PLACER_KEY)) {
             placer = tag.getUUID(PLACER_KEY);
         }
+        ownerOffline = tag.getBoolean("OwnerOffline");
         placerName = tag.contains(PLACER_NAME_KEY) ? tag.getString(PLACER_NAME_KEY) : null;
     }
 
@@ -172,6 +197,7 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         CompoundTag tag = new CompoundTag();
         tag.putInt(RADIUS_KEY, getRadius());
         tag.putBoolean("Limited", limited);
+        tag.putBoolean("OwnerOffline", ownerOffline);
         if (placerName != null) {
             tag.putString(PLACER_NAME_KEY, placerName);
         }
@@ -199,7 +225,7 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         float now = level.getGameTime() + partialTick;
         float dt = lastDrumTime < 0 ? 0 : Math.max(0, Math.min(now - lastDrumTime, 20));
         lastDrumTime = now;
-        if (getBlockState().getValue(BrassAnchorBlock.ACTIVE) && !limited) {
+        if (isLoadingChunks()) {
             drumAngle = (drumAngle - dt * DRUM_SPEED) % 360F;
         }
         return drumAngle;
@@ -212,6 +238,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         int r = getRadius();
         if (!getBlockState().getValue(BrassAnchorBlock.ACTIVE)) {
             return Component.translatable("brassanchor.status.off").withStyle(ChatFormatting.RED);
+        }
+        if (ownerOffline) {
+            return Component.translatable("brassanchor.status.owner_offline").withStyle(ChatFormatting.RED);
         }
         if (limited) {
             return Component.translatable("brassanchor.status.limited").withStyle(ChatFormatting.RED);
