@@ -12,11 +12,16 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.x** (ab
 - **Create-Contraptions und Züge:** Ein Anker auf einem Lager, Kolben, einer Lore oder einem Zug lädt die Chunks um seine aktuelle Position und wandert mit.
 - **Sable-Schiffe:** Ein Anker auf einem Schiff hält das Schiff geladen und lädt die Umgebung im eingestellten Radius. Ab Sable 2.0 nutzt er Sables eigenes Lade-Ticket, dann bleibt das Schiff auch über Neustarts geladen. Ältere Sable-Versionen funktionieren ebenfalls, dort wacht das Schiff nach einem Neustart erst wieder auf, wenn ein Spieler in die Nähe kommt.
 - **Create-Brille:** Mit der Engineer's Goggles siehst du Status und Ladebereich.
+- **Ladebereich sehen:** Anker ansehen, während du die Goggles trägst oder den Schraubenschlüssel hältst: ein Rahmen zeigt die geladenen Chunks (nicht bei Sable-Schiffen).
+- **Komparator:** liest Radius + 1, solange der Anker lädt, sonst 0.
+- **Eigene Anker:** `/brassanchor mine` zeigt jedem Spieler seine Anker.
 - **Schraubenschlüssel:** drehen und schleichend abbauen wie bei Create-Blöcken.
 - **Admin-Befehl:** `/brassanchor list` zeigt pro Dimension Anker und Chunks, dazu jeden Anker (stehend, auf Schiffen, auf Contraptions) mit Besitzer; mit `list dimension <dim>` oder `list owner <Spieler>` filtern; Klick auf die Koordinaten schlägt einen Teleport-Befehl vor.
 - **Limits:** pro Dimension (zählt alle Anker, auch bewegte) und pro Spieler (`maxAnchorsPerPlayer`, Standard aus). Anker über dem Limit warten und starten von selbst.
 - **Ponder:** Mit W über dem Anker erklärt eine Szene im Create-Stil, wie er funktioniert.
 - **Tests:** `./gradlew runGameTestServer` (läuft im CI).
+
+**Sable-Versionen:** Im CI startet ein Server mit Sable 1.0.6 (Create 6.0.9), 1.2.2, 2.0.0 und 2.0.7 (Create 6.0.10). Sable 1.0.x selbst startet nicht mit Create 6.0.10, und Sable 2.0.x verlangt NeoForge 21.1.228 oder neuer.
 
 ## Warum er sparsam ist
 
@@ -29,7 +34,7 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.x** (ab
 ## Gut zu wissen
 
 - Anker auf Contraptions und Zügen laden immer mindestens Radius 1 (3×3), damit der nächste Chunk schon bereit ist, bevor die Contraption ihn erreicht.
-- `maxAnchorsPerDimension` zählt stehende Anker und Anker auf Sable-Schiffen. Ein Anker über dem Limit zeigt „Inaktiv“ und springt von selbst an, sobald ein anderer Anker abgebaut oder abgeschaltet wird.
+- `maxAnchorsPerDimension` zählt stehende Anker, Anker auf Sable-Schiffen und auf Contraptions und Zügen. Ein Anker über dem Limit zeigt „Wartet: Anker-Limit erreicht“ und springt von selbst an, sobald ein anderer Anker abgebaut oder abgeschaltet wird.
 - Beim Ändern von `maxRadius` passen sich bestehende Anker beim nächsten Laden der Welt an.
 
 ## Aussehen
@@ -69,6 +74,8 @@ Alle Rezepte erscheinen in JEI/EMI.
 | `loadOnSableShips` | true | Anker auf Sable-Schiffen laden mit |
 | `maxAnchorsPerDimension` | 0 | Limit pro Dimension, 0 = unbegrenzt |
 | `maxAnchorsPerPlayer` | 0 | Limit pro Spieler und Dimension, 0 = unbegrenzt |
+| `requireOwnerOnline` | false | Anker (stehend, Contraption, Zug) laden nur, solange der Besitzer online ist; Sable-Schiffe sind ausgenommen |
+| `ownerOnlyChanges` | false | nur Besitzer und OPs ändern Radius bzw. benutzen den Schraubenschlüssel (Abbauen bleibt möglich) |
 | `announceLimitToOwner` | true | Besitzer (wenn online) bekommt eine Hotbar-Meldung, wenn sein Anker wegen eines Limits wartet oder wieder startet |
 
 ## Bauen

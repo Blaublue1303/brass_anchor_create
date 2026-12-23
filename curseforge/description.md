@@ -15,7 +15,9 @@
 - **Redstone off switch.** A redstone signal releases the chunks, so farms only run when you want them to.
 - **Create contraptions and trains.** Put an anchor on a bearing, piston, minecart contraption or train and the loaded area follows it. The next chunk is loaded before the contraption arrives.
 - **Sable ships (optional).** An anchor on a Sable ship (e.g. Create: Aeronautics) keeps the ship loaded and loads the surroundings in the chosen radius. With Sable 2.0+ it uses Sable's own ticket system, so the ship also stays loaded across server restarts. Older Sable versions work too.
-- **Engineer's Goggles** show status and loading area.
+- **Engineer's Goggles** show status and loading area. With Goggles or a Wrench, a frame shows the loaded chunks in the world.
+- **Comparator output** and `/brassanchor mine` for every player.
+- **Server options:** load only while the owner is online; only the owner may change an anchor (both off by default).
 - **Wrench support:** rotate it, or sneak-wrench to pick it up.
 - **Admin tools.** `/brassanchor list` shows every anchor (standing, on ships, on contraptions) with its owner; click the coordinates to teleport. Server config for maximum radius, a per-dimension limit that counts all anchors, and an optional per-player limit.
 - **Ponder scene.** Hold W over the anchor to see how it works, like any Create block.
@@ -58,10 +60,12 @@ Then the Brass Anchor itself:
 
 Install on both client and server.
 
+Note: Sable 1.0.x itself does not start with Create 6.0.10 (use Create 6.0.9), and Sable 2.0.x needs NeoForge 21.1.228+.
+
 ## Good to know
 
 - Anchors on contraptions and trains always load at least a 3×3 area, so the next chunk is ready before the contraption gets there.
-- An anchor over the per-dimension limit shows "Inactive" and starts by itself once another anchor is removed or switched off.
+- An anchor over a limit shows "Waiting: anchor limit reached" and starts by itself once another anchor is removed or switched off.
 
 ## Links
 

@@ -23,3 +23,62 @@ jobs:
         with:
           name: brass-anchor-jar
           path: build/libs/*.jar
+
+  # Die Mod wird mit jeder Create-6.0.x-Version neu kompiliert und getestet.
+  create-versions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        create: [NEb0yK69, IJpm7znS, N367NzaZ, s3Pltpiv, 5LpL274U, jwSLN3Lu, tS7ygzAE, Q66bMLkk, 88L641Un, n7NADxiG]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Game tests mit Create ${{ matrix.create }}
+        timeout-minutes: 20
+        run: ./gradlew runGameTestServer -Pcreate_modrinth_version=${{ matrix.create }}
+
+  # Server mit installiertem Sable starten: die Mod muss laden und darf ihren Sable-Teil nicht abschalten.
+  sable-versions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Sable 1.0.x vertraegt sich selbst nicht mit Create 6.0.10, deshalb dort Create 6.0.9.
+          - sable: '1.0.6'
+            create: n7NADxiG
+            neo: '21.1.250'
+          - sable: '1.2.2'
+            create: UjX6dr61
+            neo: '21.1.250'
+          - sable: '2.0.0'
+            create: UjX6dr61
+            neo: '21.1.250'
+          - sable: '2.0.7'
+            create: UjX6dr61
+            neo: '21.1.250'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Sable ${{ matrix.sable }} herunterladen
+        run: |
+          mkdir -p run/mods
+          url=$(curl -sSf "https://api.modrinth.com/v2/project/sable/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D" \
+            | jq -er --arg v "${{ matrix.sable }}+mc1.21.1" '.[] | select(.version_number==$v) | .files[0].url')
+          curl -sSfL -o run/mods/sable.jar "$url"
+      - name: Game tests mit Sable ${{ matrix.sable }}
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          ./gradlew runGameTestServer -Pcreate_modrinth_version=${{ matrix.create }} -Pneo_version=${{ matrix.neo }} 2>&1 | tee gametest.log
+          grep -q "Sable gefunden" gametest.log
+          ! grep -E "Sable-Unterstuetzung (nicht verfuegbar|wegen)|die API passt nicht" gametest.log

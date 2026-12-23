@@ -29,5 +29,8 @@
   "brassanchor.ponder.brass_anchor.text_3": "Right-click it to change the radius, from 1x1 up to 5x5 chunks by default",
   "brassanchor.ponder.brass_anchor.text_4": "Sneak and right-click to see its status",
   "brassanchor.ponder.brass_anchor.text_5": "A redstone signal turns it off, for example to run a farm only when needed",
-  "brassanchor.ponder.brass_anchor.text_6": "On a contraption, a train or a Sable ship it rides along and loads the chunks around its current position"
+  "brassanchor.ponder.brass_anchor.text_6": "On a contraption, a train or a Sable ship it rides along and loads the chunks around its current position",
+  "brassanchor.status.owner_offline": "Paused: the owner is offline",
+  "brassanchor.message.not_owner": "This Brass Anchor belongs to %1$s",
+  "brassanchor.command.paused": "Paused (owner offline)"
 }

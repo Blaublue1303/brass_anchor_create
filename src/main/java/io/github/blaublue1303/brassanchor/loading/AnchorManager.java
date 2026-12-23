@@ -58,6 +58,19 @@ public final class AnchorManager extends SavedData {
     /** Wer einen stehenden oder Schiffs-Anker platziert hat (fuer das Limit pro Spieler). */
     private final Map<BlockPos, UUID> placers = new HashMap<>();
 
+    /** Stehende Anker, die pausieren, weil ihr Besitzer offline ist ({@code requireOwnerOnline}). */
+    private final Map<BlockPos, Sleeper> sleeping = new HashMap<>();
+    /** Stand der Config, mit dem die Anker zuletzt bewertet wurden. */
+    private int seenConfig = configGeneration;
+    private static volatile int configGeneration;
+
+    /** Die Server-Config wurde neu geladen: alle Anker neu bewerten. */
+    public static void configChanged() {
+        configGeneration++;
+    }
+
+    private record Sleeper(UUID placer, int radius) {}
+
     private static final class Moving {
         final LongOpenHashSet chunks = new LongOpenHashSet();
         long center = Long.MIN_VALUE;
@@ -89,6 +102,9 @@ public final class AnchorManager extends SavedData {
         pending.remove(pos);
         limited.remove(pos);
         boolean freed = statics.containsKey(pos) || sableAnchors.containsKey(pos);
+        if (sleeping.remove(pos) != null) {
+            setDirty();
+        }
         removeStatic(level, pos);
         placers.remove(pos);
         if (BrassAnchor.isSableLoaded()) {
@@ -107,17 +123,25 @@ public final class AnchorManager extends SavedData {
     }
 
     public void tick(ServerLevel level) {
+        if (seenConfig != configGeneration) {
+            seenConfig = configGeneration;
+            pending.addAll(statics.keySet());
+            pending.addAll(limited);
+        }
+        long time = level.getGameTime();
+        if (time % 100 == 0 && (AnchorConfig.requireOwnerOnline() || !sleeping.isEmpty())) {
+            applyOwnerPresence(level);
+        }
         if (!pending.isEmpty()) {
             processPending(level);
         }
-        long time = level.getGameTime();
         if (BrassAnchor.isSableLoaded() && !sableAnchors.isEmpty() && time % 10 == 0) {
             SableCompat.tick(level, this);
         }
         if (!moving.isEmpty() && time % 200 == 0) {
             expireMoving(level, time);
         }
-        if (!statics.isEmpty() && time % 6000 == 0) {
+        if ((!statics.isEmpty() || !sleeping.isEmpty()) && time % 6000 == 0) {
             verifyStatics(level);
         }
     }
@@ -146,6 +170,8 @@ public final class AnchorManager extends SavedData {
 
             if (BrassAnchor.isSableLoaded() && AnchorConfig.sable() && SableCompat.isOnShip(level, pos)) {
                 removeStatic(level, pos);
+                sleeping.remove(pos);
+                anchor.setOwnerOffline(false);
                 boolean ok = isKnown(pos) || hasCapacity(placer);
                 if (ok) {
                     rememberPlacer(pos, placer);
@@ -154,6 +180,18 @@ public final class AnchorManager extends SavedData {
                 markLimited(level, anchor, pos, !ok);
                 continue;
             }
+
+            if (isOwnerAway(level, placer)) {
+                sleep(level, pos, placer, radius);
+                limited.remove(pos);
+                anchor.setLimited(false);
+                anchor.setOwnerOffline(true);
+                continue;
+            }
+            if (sleeping.remove(pos) != null) {
+                setDirty();
+            }
+            anchor.setOwnerOffline(false);
 
             boolean ok = isKnown(pos) || hasCapacity(placer);
             if (ok) {
@@ -197,6 +235,72 @@ public final class AnchorManager extends SavedData {
             player.displayClientMessage(Component.translatable("brassanchor.message.resumed", pos.toShortString())
                     .withStyle(ChatFormatting.GREEN), true);
         }
+    }
+
+    // ------------------------------------------------------------------ Besitzer offline
+
+    private static boolean isOwnerAway(ServerLevel level, @Nullable UUID owner) {
+        return owner != null && AnchorConfig.requireOwnerOnline()
+                && level.getServer().getPlayerList().getPlayer(owner) == null;
+    }
+
+    private void sleep(ServerLevel level, BlockPos pos, UUID placer, int radius) {
+        boolean freed = statics.containsKey(pos);
+        removeStatic(level, pos);
+        placers.remove(pos);
+        sleeping.put(pos.immutable(), new Sleeper(placer, radius));
+        setDirty();
+        if (freed) {
+            wakeLimited();
+        }
+    }
+
+    /**
+     * Alle 5 Sekunden, nur mit {@code requireOwnerOnline}: Anker abwesender Besitzer pausieren und die
+     * zurueckgekehrter wieder starten. Das Aufwachen braucht keinen geladenen Chunk: Position und Radius
+     * stehen in {@link #sleeping}.
+     */
+    private void applyOwnerPresence(ServerLevel level) {
+        for (BlockPos pos : statics.keySet().toArray(new BlockPos[0])) {
+            UUID placer = placers.get(pos);
+            if (isOwnerAway(level, placer)) {
+                int side = (int) Math.round(Math.sqrt(statics.get(pos).size()));
+                sleep(level, pos, placer, (side - 1) / 2);
+                if (level.isLoaded(pos)) {
+                    pending.add(pos);
+                }
+            }
+        }
+        for (Map.Entry<UUID, Moving> e : new java.util.ArrayList<>(moving.entrySet())) {
+            if (!e.getValue().ship && isOwnerAway(level, e.getValue().placer)) {
+                removeMoving(level, e.getKey());
+            }
+        }
+        for (Map.Entry<BlockPos, Sleeper> e : new java.util.ArrayList<>(sleeping.entrySet())) {
+            Sleeper sleeper = e.getValue();
+            if (isOwnerAway(level, sleeper.placer()) || !hasCapacity(sleeper.placer())) {
+                continue;
+            }
+            BlockPos pos = e.getKey();
+            sleeping.remove(pos);
+            rememberPlacer(pos, sleeper.placer());
+            ChunkPos c = new ChunkPos(pos);
+            setStatic(level, pos, square(c.x, c.z, Math.min(sleeper.radius(), AnchorConfig.maxRadius())));
+            setDirty();
+            // Ist der Chunk geladen, werden Zustand und Anzeige sofort nachgezogen, sonst beim Laden.
+            pending.add(pos);
+        }
+    }
+
+    public boolean knowsSleeping(BlockPos pos) {
+        return sleeping.containsKey(pos);
+    }
+
+    /** Positionen und Besitzer der pausierten Anker. */
+    public Map<BlockPos, UUID> sleepingAnchors() {
+        Map<BlockPos, UUID> map = new HashMap<>();
+        sleeping.forEach((pos, sleeper) -> map.put(pos, sleeper.placer()));
+        return map;
     }
 
     private boolean isKnown(BlockPos pos) {
@@ -248,6 +352,10 @@ public final class AnchorManager extends SavedData {
                 freed = true;
             }
         }
+        if (sleeping.keySet().removeIf(pos -> level.isLoaded(pos)
+                && !(level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity))) {
+            setDirty();
+        }
         limited.removeIf(pos -> level.isLoaded(pos) && !(level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity));
         if (freed) {
             wakeLimited();
@@ -294,6 +402,10 @@ public final class AnchorManager extends SavedData {
      * @return false, wenn ein neuer Contraption-Anker wegen eines Limits nicht laden darf
      */
     public boolean updateMoving(ServerLevel level, UUID owner, long center, int radius, boolean ship, @Nullable UUID placer) {
+        if (!ship && isOwnerAway(level, placer)) {
+            removeMoving(level, owner);
+            return false;
+        }
         Moving m = moving.get(owner);
         if (m == null) {
             // Schiffs-Anker zaehlen schon ueber sableAnchors, Contraption-Anker hier.
@@ -321,12 +433,18 @@ public final class AnchorManager extends SavedData {
         return true;
     }
 
-    /** Lebenszeichen eines bewegten Ankers, der seinen Chunk nicht gewechselt hat. */
-    public void touchMoving(ServerLevel level, UUID owner) {
+    /**
+     * Lebenszeichen eines bewegten Ankers, der seinen Chunk nicht gewechselt hat.
+     *
+     * @return false, wenn der Anker nicht (mehr) bekannt ist und sich neu anmelden muss
+     */
+    public boolean touchMoving(ServerLevel level, UUID owner) {
         Moving m = moving.get(owner);
-        if (m != null) {
-            m.lastSeen = level.getGameTime();
+        if (m == null) {
+            return false;
         }
+        m.lastSeen = level.getGameTime();
+        return true;
     }
 
     public void removeMoving(ServerLevel level, UUID owner) {
@@ -336,6 +454,9 @@ public final class AnchorManager extends SavedData {
                 AnchorTickets.force(level, owner, it.nextLong(), false);
             }
             setDirty();
+            if (!m.ship) {
+                wakeLimited();
+            }
         }
     }
 
@@ -357,6 +478,9 @@ public final class AnchorManager extends SavedData {
                 }
                 it.remove();
                 setDirty();
+                if (!m.ship) {
+                    wakeLimited();
+                }
             }
         }
     }
@@ -468,6 +592,12 @@ public final class AnchorManager extends SavedData {
                 }
             }
         }
+        for (Tag t : tag.getList("Sleeping", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            if (c.hasUUID("Placer")) {
+                m.sleeping.put(BlockPos.of(c.getLong("Pos")), new Sleeper(c.getUUID("Placer"), c.getInt("Radius")));
+            }
+        }
         for (Tag t : tag.getList("Moving", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             Moving mv = new Moving();
@@ -497,6 +627,16 @@ public final class AnchorManager extends SavedData {
             statics.add(c);
         });
         tag.put("Static", statics);
+
+        ListTag sleepers = new ListTag();
+        sleeping.forEach((pos, sleeper) -> {
+            CompoundTag c = new CompoundTag();
+            c.putLong("Pos", pos.asLong());
+            c.putUUID("Placer", sleeper.placer());
+            c.putInt("Radius", sleeper.radius());
+            sleepers.add(c);
+        });
+        tag.put("Sleeping", sleepers);
 
         ListTag moving = new ListTag();
         this.moving.forEach((id, m) -> {

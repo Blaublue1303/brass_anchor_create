@@ -114,17 +114,28 @@ public final class ShowcaseClient {
                     }
                     if (ticks == 200) {
                         screenshot(mc, "brassanchor-goggles.png");
+                        // Ladebereich: Schraubenschluessel in der Hand, etwas erhoeht auf den Anker schauen
+                        mc.player.getInventory().selected = 2;
+                        server.execute(() -> {
+                            ServerPlayer player = server.getPlayerList().getPlayer(id);
+                            player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                            lookAt(player, standing, 0.0, 2.0, 3.0);
+                        });
+                        mc.gui.getChat().clearMessages(false);
+                    }
+                    if (ticks == 235) {
+                        screenshot(mc, "brassanchor-area.png");
                         // Ponder-Szene oeffnen (wie mit W im Tooltip)
                         mc.setScreen(net.createmod.ponder.foundation.ui.PonderUI.of(
                                 new net.minecraft.world.item.ItemStack(io.github.blaublue1303.brassanchor.ModContent.BRASS_ANCHOR_ITEM.get())));
                     }
-                    if (ticks == 330) {
+                    if (ticks == 370) {
                         screenshot(mc, "brassanchor-ponder-1.png");
                     }
-                    if (ticks == 560) {
+                    if (ticks == 600) {
                         screenshot(mc, "brassanchor-ponder-2.png");
                     }
-                    if (ticks == 700) {
+                    if (ticks == 740) {
                         screenshot(mc, "brassanchor-ponder-3.png");
                         finish(mc);
                     }
