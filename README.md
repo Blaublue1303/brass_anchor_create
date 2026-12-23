@@ -21,6 +21,8 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.x** (ab
 - **Ponder:** Mit W über dem Anker erklärt eine Szene im Create-Stil, wie er funktioniert.
 - **Tests:** `./gradlew runGameTestServer` (läuft im CI).
 
+**Sable-Versionen:** Im CI startet ein Server mit Sable 1.0.6 (Create 6.0.9), 1.2.2, 2.0.0 und 2.0.7 (Create 6.0.10). Sable 1.0.x selbst startet nicht mit Create 6.0.10, und Sable 2.0.x verlangt NeoForge 21.1.228 oder neuer.
+
 ## Warum er sparsam ist
 
 - Ein stehender Anker hat **keinen Tick**. Er setzt beim Platzieren einmal NeoForge-Tickets (`TicketController`) und entfernt sie beim Abbauen.

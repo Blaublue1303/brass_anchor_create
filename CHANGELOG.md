@@ -20,6 +20,9 @@ Made with the help of AI (Claude by Anthropic).
 - A contraption anchor whose entry had expired registers again.
 - A reloaded server config is applied to existing anchors.
 
+**Testing**
+- Game tests run with every Create 6.0.x (6.0.0 to 6.0.10). A server boots with Sable 1.0.6, 1.2.2, 2.0.0 and 2.0.7. Sable 1.0.x itself does not start with Create 6.0.10.
+
 ## [0.3.0]
 
 Made with the help of AI (Claude by Anthropic).

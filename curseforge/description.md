@@ -60,6 +60,8 @@ Then the Brass Anchor itself:
 
 Install on both client and server.
 
+Note: Sable 1.0.x itself does not start with Create 6.0.10 (use Create 6.0.9), and Sable 2.0.x needs NeoForge 21.1.228+.
+
 ## Good to know
 
 - Anchors on contraptions and trains always load at least a 3×3 area, so the next chunk is ready before the contraption gets there.
