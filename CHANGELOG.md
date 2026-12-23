@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.0]
+
+Made with the help of AI (Claude by Anthropic).
+
+**See what is loaded**
+- Look at an anchor while wearing Engineer's Goggles or holding a Wrench: a frame shows the loaded chunks (brass while loading, grey otherwise). Not shown for anchors on Sable ships.
+
+**Server options (both off by default)**
+- `requireOwnerOnline`: standing anchors and anchors on contraptions and trains only load while their owner is online. Anchors on Sable ships are not affected.
+- `ownerOnlyChanges`: only the owner and operators can change the radius or use the wrench on an anchor. It does not stop others from mining it.
+
+**Commands and redstone**
+- `/brassanchor mine` shows every player their own anchors.
+- A comparator reads radius + 1 while the anchor loads, else 0.
+
+**Fixes**
+- Anchors waiting for a limit now start when a contraption or train anchor goes away.
+- A contraption anchor whose entry had expired registers again.
+- A reloaded server config is applied to existing anchors.
+
 ## [0.3.0]
 
 Made with the help of AI (Claude by Anthropic).
