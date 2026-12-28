@@ -14,6 +14,7 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.x** (ab
 - **Create-Brille:** Mit der Engineer's Goggles siehst du Status und Ladebereich.
 - **Ladebereich sehen:** Anker ansehen, während du die Goggles trägst oder den Schraubenschlüssel hältst: ein Rahmen zeigt die geladenen Chunks (nicht bei Sable-Schiffen).
 - **Komparator:** liest Radius + 1, solange der Anker lädt, sonst 0.
+- **Namen:** Im Amboss umbenannte Anker zeigen ihren Namen in Brille, Status und Liste und behalten ihn beim Abbauen.
 - **Eigene Anker:** `/brassanchor mine` zeigt jedem Spieler seine Anker.
 - **Schraubenschlüssel:** drehen und schleichend abbauen wie bei Create-Blöcken.
 - **Admin-Befehl:** `/brassanchor list` zeigt pro Dimension Anker und Chunks, dazu jeden Anker (stehend, auf Schiffen, auf Contraptions) mit Besitzer; mit `list dimension <dim>` oder `list owner <Spieler>` filtern; Klick auf die Koordinaten schlägt einen Teleport-Befehl vor.
@@ -75,6 +76,8 @@ Alle Rezepte erscheinen in JEI/EMI.
 | `maxAnchorsPerDimension` | 0 | Limit pro Dimension, 0 = unbegrenzt |
 | `maxAnchorsPerPlayer` | 0 | Limit pro Spieler und Dimension, 0 = unbegrenzt |
 | `requireOwnerOnline` | false | Anker (stehend, Contraption, Zug) laden nur, solange der Besitzer online ist; Sable-Schiffe sind ausgenommen |
+| `offlineGraceMinutes` | 0 | mit `requireOwnerOnline`: so viele Minuten lädt ein Anker nach dem Ausloggen weiter |
+| `disabledDimensions` | leer | Dimensionen, in denen Anker nichts laden, z. B. `["minecraft:the_end"]` |
 | `ownerOnlyChanges` | false | nur Besitzer und OPs ändern Radius bzw. benutzen den Schraubenschlüssel (Abbauen bleibt möglich) |
 | `announceLimitToOwner` | true | Besitzer (wenn online) bekommt eine Hotbar-Meldung, wenn sein Anker wegen eines Limits wartet oder wieder startet |
 

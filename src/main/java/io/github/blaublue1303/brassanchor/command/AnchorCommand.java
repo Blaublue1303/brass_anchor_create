@@ -11,6 +11,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
+import io.github.blaublue1303.brassanchor.AnchorConfig;
 import io.github.blaublue1303.brassanchor.loading.AnchorManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -58,7 +59,15 @@ public final class AnchorCommand {
     }
 
     private static int mine(CommandSourceStack src) throws CommandSyntaxException {
-        return list(src, null, src.getPlayerOrException().getUUID());
+        ServerPlayer player = src.getPlayerOrException();
+        int total = list(src, null, player.getUUID());
+        int max = AnchorConfig.maxAnchorsPerPlayer();
+        if (max > 0) {
+            ServerLevel level = player.serverLevel();
+            int used = AnchorManager.get(level).countOf(player.getUUID());
+            src.sendSuccess(() -> Component.translatable("brassanchor.command.limit", used, max), false);
+        }
+        return total;
     }
 
     private static int listOwner(CommandSourceStack src, String name) {
@@ -71,7 +80,7 @@ public final class AnchorCommand {
     }
 
     /** Eine Zeile der Liste: Art des Ankers, Position und Besitzer. */
-    private record Row(String kindKey, BlockPos pos, @Nullable UUID placer) {}
+    private record Row(String kindKey, BlockPos pos, @Nullable UUID placer, @Nullable String name) {}
 
     private static int list(CommandSourceStack src, @Nullable ServerLevel only, @Nullable UUID owner) {
         MinecraftServer server = src.getServer();
@@ -88,27 +97,27 @@ public final class AnchorCommand {
             for (BlockPos pos : m.staticPositions()) {
                 UUID placer = m.placerAt(pos);
                 if (matches(owner, placer)) {
-                    rows.add(new Row("brassanchor.command.standing", pos, placer));
+                    rows.add(new Row("brassanchor.command.standing", pos, placer, m.nameAt(pos)));
                     standing++;
                 }
             }
             for (BlockPos pos : m.sablePositions()) {
                 UUID placer = m.placerAt(pos);
                 if (matches(owner, placer)) {
-                    rows.add(new Row("brassanchor.command.ship", pos, placer));
+                    rows.add(new Row("brassanchor.command.ship", pos, placer, m.nameAt(pos)));
                     ships++;
                 }
             }
             for (AnchorManager.MovingInfo info : m.movingAnchors()) {
                 if (matches(owner, info.placer())) {
                     BlockPos center = new BlockPos(info.chunkX() * 16 + 8, level.getSeaLevel(), info.chunkZ() * 16 + 8);
-                    rows.add(new Row("brassanchor.command.moving", center, info.placer()));
+                    rows.add(new Row("brassanchor.command.moving", center, info.placer(), info.name()));
                     moving++;
                 }
             }
             m.sleepingAnchors().forEach((pos, placer) -> {
                 if (matches(owner, placer)) {
-                    rows.add(new Row("brassanchor.command.paused", pos, placer));
+                    rows.add(new Row("brassanchor.command.paused", pos, placer, m.nameAt(pos)));
                 }
             });
             if (rows.isEmpty()) {
@@ -130,7 +139,7 @@ public final class AnchorCommand {
 
             int[] shown = {0};
             for (Row row : rows) {
-                if (!line(src, shown, () -> entry(dim, row.kindKey(), row.pos(), row.placer(), server, src.hasPermission(2)))) {
+                if (!line(src, shown, () -> entry(dim, row, server, src.hasPermission(2)))) {
                     break;
                 }
             }
@@ -168,16 +177,16 @@ public final class AnchorCommand {
         return true;
     }
 
-    private static Component entry(String dim, String kindKey, BlockPos pos, @Nullable UUID placer, MinecraftServer server,
-            boolean teleport) {
+    private static Component entry(String dim, Row row, MinecraftServer server, boolean teleport) {
+        BlockPos pos = row.pos();
         String tp = "/execute in " + dim + " run tp @s " + pos.getX() + " " + (pos.getY() + 1) + " " + pos.getZ();
         MutableComponent coords = Component.literal(pos.toShortString()).withStyle(style -> !teleport ? style.withColor(ChatFormatting.AQUA) : style
                 .withColor(ChatFormatting.AQUA)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, tp))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("brassanchor.command.teleport"))));
-        return Component.literal("  ").append(Component.translatable(kindKey).withStyle(ChatFormatting.GRAY))
-                .append(" ").append(coords)
-                .append(Component.literal(" " + ownerName(server, placer)).withStyle(ChatFormatting.DARK_GRAY));
+        return Component.literal("  ").append(Component.translatable(row.kindKey()).withStyle(ChatFormatting.GRAY))
+                .append(row.name() == null ? "" : " " + row.name()).append(" ").append(coords)
+                .append(Component.literal(" " + ownerName(server, row.placer())).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static String ownerName(MinecraftServer server, @Nullable UUID placer) {

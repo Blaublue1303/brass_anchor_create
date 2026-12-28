@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.0]
+
+Made with the help of AI (Claude by Anthropic).
+
+**Named anchors**
+- Rename an anchor in an anvil: the name shows in the goggles, the status line and `/brassanchor list`, and stays on the item when you pick it up.
+
+**Server options**
+- `offlineGraceMinutes` (default 0): with `requireOwnerOnline`, anchors keep loading this many minutes after their owner left.
+- `disabledDimensions` (default empty): anchors load nothing in these dimensions.
+- `/brassanchor mine` also shows how many anchors of your per-player limit are in use, if a limit is set.
+
+**Testing**
+- New automated test: an anchor on a real Sable ship (assembled, loading, and removed again), run with Sable 2.0.0 and 2.0.7.
+
 ## [0.4.0]
 
 Made with the help of AI (Claude by Anthropic).

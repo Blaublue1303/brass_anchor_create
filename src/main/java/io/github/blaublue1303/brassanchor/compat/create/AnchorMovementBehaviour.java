@@ -8,6 +8,7 @@ import io.github.blaublue1303.brassanchor.block.BrassAnchorBlock;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlockEntity;
 import io.github.blaublue1303.brassanchor.loading.AnchorManager;
 import net.minecraft.core.SectionPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -71,6 +72,7 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
             s.idleTicks = 0;
             if (manager.updateMoving(level, s.owner, chunk, radius(context), false, placer(context))) {
                 s.chunk = chunk;
+                manager.setMovingName(s.owner, name(context));
             } else {
                 // Limit erreicht: Anker laedt nicht, in 5 Sekunden erneut pruefen
                 s.retryAt = level.getGameTime() + 100;
@@ -106,6 +108,16 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
                 ? context.blockEntityData.getInt(BrassAnchorBlockEntity.RADIUS_KEY)
                 : AnchorConfig.defaultRadius();
         return Mth.clamp(r, 1, Math.max(1, AnchorConfig.maxRadius()));
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static String name(MovementContext context) {
+        if (context.blockEntityData == null || !context.blockEntityData.contains(BrassAnchorBlockEntity.NAME_KEY)) {
+            return null;
+        }
+        Component name = Component.Serializer.fromJson(
+                context.blockEntityData.getString(BrassAnchorBlockEntity.NAME_KEY), context.world.registryAccess());
+        return name == null ? null : name.getString();
     }
 
     @org.jetbrains.annotations.Nullable
