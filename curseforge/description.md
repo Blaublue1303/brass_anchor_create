@@ -16,6 +16,8 @@
 - **Create contraptions and trains.** Put an anchor on a bearing, piston, minecart contraption or train and the loaded area follows it. The next chunk is loaded before the contraption arrives.
 - **Sable ships (optional).** An anchor on a Sable ship (e.g. Create: Aeronautics) keeps the ship loaded and loads the surroundings in the chosen radius. With Sable 2.0+ it uses Sable's own ticket system, so the ship also stays loaded across server restarts. Older Sable versions work too.
 - **Engineer's Goggles** show status and loading area. With Goggles or a Wrench, a frame shows the loaded chunks in the world.
+- **Named anchors:** rename one in an anvil to tell them apart in goggles and lists.
+- **More server options:** grace time for offline owners and dimensions where anchors are disabled.
 - **Comparator output** and `/brassanchor mine` for every player.
 - **Server options:** load only while the owner is online; only the owner may change an anchor (both off by default).
 - **Wrench support:** rotate it, or sneak-wrench to pick it up.
