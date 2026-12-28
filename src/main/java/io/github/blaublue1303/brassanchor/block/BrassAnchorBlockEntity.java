@@ -7,6 +7,9 @@ import io.github.blaublue1303.brassanchor.loading.AnchorManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.Nameable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -23,10 +26,12 @@ import java.util.List;
 /**
  * Speichert nur den Radius. Tickt nie: Laden und Entladen erledigt der {@link AnchorManager}.
  */
-public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleInformation {
+public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleInformation, Nameable {
     public static final String RADIUS_KEY = "Radius";
     public static final String PLACER_KEY = "Placer";
     public static final String PLACER_NAME_KEY = "PlacerName";
+
+    public static final String NAME_KEY = "CustomName";
 
     private int radius = -1;
     /** Spieler, der den Anker platziert hat (fuer das Limit pro Spieler und /brassanchor list). */
@@ -36,7 +41,13 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     @org.jetbrains.annotations.Nullable
     private String placerName;
     private boolean limited;
-    private boolean ownerOffline;
+    /** Warum der Anker pausiert, obwohl er eingeschaltet ist. */
+    public enum Pause { NONE, OWNER_OFFLINE, DIMENSION_DISABLED }
+
+    private Pause pause = Pause.NONE;
+    /** Name aus Amboss oder Namensschild-Item, zur Unterscheidung vieler Anker. */
+    @org.jetbrains.annotations.Nullable
+    private Component customName;
     private boolean chunkUnloading;
 
     // Nur auf dem Client: Drehwinkel der Kettentrommel fuer den Renderer
@@ -92,21 +103,49 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         }
     }
 
-    /** Pausiert, weil der Besitzer offline ist ({@code requireOwnerOnline}). */
-    public boolean isOwnerOffline() {
-        return ownerOffline;
+    public Pause getPause() {
+        return pause;
     }
 
-    public void setOwnerOffline(boolean ownerOffline) {
-        if (this.ownerOffline != ownerOffline) {
-            this.ownerOffline = ownerOffline;
+    public void setPause(Pause pause) {
+        if (this.pause != pause) {
+            this.pause = pause;
             changed();
         }
     }
 
+    @Override
+    public Component getName() {
+        return customName != null ? customName : getBlockState().getBlock().getName();
+    }
+
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public Component getCustomName() {
+        return customName;
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        customName = input.get(DataComponents.CUSTOM_NAME);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CUSTOM_NAME, customName);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove(NAME_KEY);
+    }
+
     /** Laedt dieser Anker gerade? */
     public boolean isLoadingChunks() {
-        return getBlockState().getValue(BrassAnchorBlock.ACTIVE) && !limited && !ownerOffline;
+        return getBlockState().getValue(BrassAnchorBlock.ACTIVE) && !limited && pause == Pause.NONE;
     }
 
     /** Darf dieser Spieler den Anker verstellen? Immer ja, ausser {@code ownerOnlyChanges} ist an. */
@@ -176,6 +215,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (placerName != null) {
             tag.putString(PLACER_NAME_KEY, placerName);
         }
+        if (customName != null) {
+            tag.putString(NAME_KEY, Component.Serializer.toJson(customName, registries));
+        }
     }
 
     @Override
@@ -188,7 +230,8 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (tag.hasUUID(PLACER_KEY)) {
             placer = tag.getUUID(PLACER_KEY);
         }
-        ownerOffline = tag.getBoolean("OwnerOffline");
+        pause = Pause.values()[Math.floorMod(tag.getInt("Pause"), Pause.values().length)];
+        customName = tag.contains(NAME_KEY) ? parseCustomNameSafe(tag.getString(NAME_KEY), registries) : null;
         placerName = tag.contains(PLACER_NAME_KEY) ? tag.getString(PLACER_NAME_KEY) : null;
     }
 
@@ -197,7 +240,10 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         CompoundTag tag = new CompoundTag();
         tag.putInt(RADIUS_KEY, getRadius());
         tag.putBoolean("Limited", limited);
-        tag.putBoolean("OwnerOffline", ownerOffline);
+        tag.putInt("Pause", pause.ordinal());
+        if (customName != null) {
+            tag.putString(NAME_KEY, Component.Serializer.toJson(customName, registries));
+        }
         if (placerName != null) {
             tag.putString(PLACER_NAME_KEY, placerName);
         }
@@ -239,7 +285,10 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (!getBlockState().getValue(BrassAnchorBlock.ACTIVE)) {
             return Component.translatable("brassanchor.status.off").withStyle(ChatFormatting.RED);
         }
-        if (ownerOffline) {
+        if (pause == Pause.DIMENSION_DISABLED) {
+            return Component.translatable("brassanchor.status.dimension_disabled").withStyle(ChatFormatting.RED);
+        }
+        if (pause == Pause.OWNER_OFFLINE) {
             return Component.translatable("brassanchor.status.owner_offline").withStyle(ChatFormatting.RED);
         }
         if (limited) {
@@ -251,7 +300,8 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
 
     /** Status fuer den Schleichen-Rechtsklick: Zustand, dahinter der Besitzer, falls bekannt. */
     public MutableComponent statusLine() {
-        MutableComponent line = stateLine();
+        MutableComponent line = customName == null ? stateLine()
+                : Component.empty().append(customName).append(": ").append(stateLine());
         if (placerName != null) {
             line.append(Component.literal(" · ")).append(ownerLine());
         }
@@ -266,7 +316,8 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         int r = getRadius();
-        tooltip.add(Component.literal("    ").append(Component.translatable("brassanchor.goggles.title")));
+        tooltip.add(Component.literal("    ").append(customName == null ? Component.translatable("brassanchor.goggles.title")
+                : Component.empty().append(customName).append(":")));
         tooltip.add(Component.literal("    ").append(stateLine()));
         tooltip.add(Component.literal("    ").append(Component.translatable("brassanchor.goggles.chunks",
                 sideLength(r), chunkCount(r)).withStyle(ChatFormatting.GRAY)));

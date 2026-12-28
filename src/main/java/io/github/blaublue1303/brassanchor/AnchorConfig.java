@@ -17,6 +17,9 @@ public final class AnchorConfig {
     public static final ModConfigSpec.BooleanValue REQUIRE_OWNER_ONLINE;
     public static final ModConfigSpec.BooleanValue OWNER_ONLY_CHANGES;
 
+    public static final ModConfigSpec.IntValue OFFLINE_GRACE_MINUTES;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> DISABLED_DIMENSIONS;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         MAX_RADIUS = b.comment("Largest radius players can set, in chunks. 0 = only the anchor's own chunk, 2 = 5x5 chunks.", "DE: Groesster einstellbarer Radius in Chunks. 0 = nur der eigene Chunk, 2 = 5x5 Chunks.")
@@ -41,6 +44,13 @@ public final class AnchorConfig {
         OWNER_ONLY_CHANGES = b.comment("Only the owner and operators can change the radius of an anchor or use the wrench on it. Does not stop others from mining it.",
                         "DE: Nur Besitzer und Operatoren koennen den Radius aendern oder den Schraubenschluessel benutzen. Abbauen mit der Spitzhacke wird nicht verhindert.")
                 .define("ownerOnlyChanges", false);
+        OFFLINE_GRACE_MINUTES = b.comment("With requireOwnerOnline: minutes an anchor keeps loading after its owner left (0 = pause at once).",
+                        "DE: Mit requireOwnerOnline: so viele Minuten laedt ein Anker nach dem Ausloggen des Besitzers weiter (0 = sofort pausieren).")
+                .defineInRange("offlineGraceMinutes", 0, 0, 10080);
+        DISABLED_DIMENSIONS = b.comment("Dimensions in which anchors never load anything, e.g. [\"minecraft:the_end\"].",
+                        "DE: Dimensionen, in denen Anker nichts laden.")
+                .defineListAllowEmpty("disabledDimensions", java.util.List.<String>of(), () -> "minecraft:the_end",
+                        o -> o instanceof String);
         SPEC = b.build();
     }
 
@@ -80,6 +90,14 @@ public final class AnchorConfig {
 
     public static boolean ownerOnlyChanges() {
         return SPEC.isLoaded() && OWNER_ONLY_CHANGES.get();
+    }
+
+    public static int offlineGraceMinutes() {
+        return SPEC.isLoaded() ? OFFLINE_GRACE_MINUTES.get() : 0;
+    }
+
+    public static boolean isDisabled(net.minecraft.resources.ResourceLocation dimension) {
+        return SPEC.isLoaded() && DISABLED_DIMENSIONS.get().contains(dimension.toString());
     }
 
     private AnchorConfig() {}

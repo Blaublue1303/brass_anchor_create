@@ -32,5 +32,7 @@
   "brassanchor.ponder.brass_anchor.text_6": "Auf einer Contraption, einem Zug oder einem Sable-Schiff fährt er mit und lädt die Chunks um seine aktuelle Position",
   "brassanchor.status.owner_offline": "Pausiert: Besitzer ist offline",
   "brassanchor.message.not_owner": "Dieser Messing-Anker gehört %1$s",
-  "brassanchor.command.paused": "Pausiert (Besitzer offline)"
+  "brassanchor.command.paused": "Pausiert",
+  "brassanchor.status.dimension_disabled": "Pausiert: Anker sind in dieser Dimension gesperrt",
+  "brassanchor.command.limit": "%1$s von %2$s Ankern in dieser Dimension belegt"
 }

@@ -32,5 +32,7 @@
   "brassanchor.ponder.brass_anchor.text_6": "On a contraption, a train or a Sable ship it rides along and loads the chunks around its current position",
   "brassanchor.status.owner_offline": "Paused: the owner is offline",
   "brassanchor.message.not_owner": "This Brass Anchor belongs to %1$s",
-  "brassanchor.command.paused": "Paused (owner offline)"
+  "brassanchor.command.paused": "Paused",
+  "brassanchor.status.dimension_disabled": "Paused: anchors are disabled in this dimension",
+  "brassanchor.command.limit": "%1$s of %2$s anchors used in this dimension"
 }

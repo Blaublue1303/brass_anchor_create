@@ -81,4 +81,5 @@ jobs:
           set -o pipefail
           ./gradlew runGameTestServer -Pcreate_modrinth_version=${{ matrix.create }} -Pneo_version=${{ matrix.neo }} 2>&1 | tee gametest.log
           grep -q "Sable gefunden" gametest.log
+          if [[ "${{ matrix.sable }}" == 2.* ]]; then grep -q "Sable ship test: anchor registered" gametest.log; fi
           ! grep -E "Sable-Unterstuetzung (nicht verfuegbar|wegen)|die API passt nicht" gametest.log

@@ -12,6 +12,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -197,5 +201,71 @@ public final class BrassAnchorGameTests {
                 helper.succeed();
             });
         });
+    }
+
+    /** disabledDimensions: der Anker pausiert und startet wieder, sobald die Sperre weg ist. */
+    @GameTest(template = EMPTY, timeoutTicks = 260, batch = "disabled_dimension")
+    public static void disabledDimensionPausesAnchors(GameTestHelper helper) {
+        AnchorManager manager = AnchorManager.get(helper.getLevel());
+        AnchorConfig.DISABLED_DIMENSIONS.set(java.util.List.of(helper.getLevel().dimension().location().toString()));
+        AnchorManager.configChanged();
+        BlockPos abs = placeAnchor(helper, new BlockPos(1, 1, 1), UUID.randomUUID());
+        helper.runAfterDelay(3, () -> {
+            boolean paused = manager.knowsSleeping(abs) && !manager.knowsStatic(abs);
+            AnchorConfig.DISABLED_DIMENSIONS.set(java.util.List.of());
+            AnchorManager.configChanged();
+            helper.assertTrue(paused, "anchor in a disabled dimension should pause");
+            helper.succeedWhen(() -> helper.assertTrue(manager.knowsStatic(abs), "anchor should load again"));
+        });
+    }
+
+    /** offlineGraceMinutes: innerhalb der Schonfrist laedt der Anker eines abwesenden Besitzers weiter. */
+    @GameTest(template = EMPTY, timeoutTicks = 200, batch = "offline_grace")
+    public static void offlineOwnerHasGracePeriod(GameTestHelper helper) {
+        AnchorConfig.REQUIRE_OWNER_ONLINE.set(true);
+        AnchorConfig.OFFLINE_GRACE_MINUTES.set(10);
+        AnchorManager manager = AnchorManager.get(helper.getLevel());
+        BlockPos abs = placeAnchor(helper, new BlockPos(1, 1, 1), UUID.randomUUID());
+        helper.runAfterDelay(120, () -> {
+            boolean loading = manager.knowsStatic(abs);
+            AnchorConfig.REQUIRE_OWNER_ONLINE.set(false);
+            AnchorConfig.OFFLINE_GRACE_MINUTES.set(0);
+            helper.assertTrue(loading, "anchor should keep loading during the grace period");
+            helper.succeed();
+        });
+    }
+
+    /** Ein benannter Anker behaelt seinen Namen im Block und im abgebauten Item. */
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void namedAnchorKeepsItsName(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 1, 1);
+        helper.setBlock(rel, ModContent.BRASS_ANCHOR.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(rel);
+        BrassAnchorBlockEntity be = (BrassAnchorBlockEntity) helper.getLevel().getBlockEntity(abs);
+        ItemStack named = new ItemStack(ModContent.BRASS_ANCHOR_ITEM.get());
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("Iron farm"));
+        be.applyComponentsFromItemStack(named);
+        AnchorManager manager = AnchorManager.get(helper.getLevel());
+        manager.requestUpdate(abs);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue("Iron farm".equals(manager.nameAt(abs)), "manager should know the name");
+            java.util.List<ItemStack> drops = Block.getDrops(helper.getLevel().getBlockState(abs), helper.getLevel(), abs, be);
+            helper.assertTrue(drops.size() == 1 && "Iron farm".equals(drops.get(0).getHoverName().getString()),
+                    "dropped anchor should keep the name, got " + drops);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Ein Anker auf einem echten Sable-Schiff. Ohne Sable (oder vor 2.0) wird der Test uebersprungen;
+     * in der CI laeuft er mit installiertem Sable.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200, batch = "sable_ship")
+    public static void anchorOnSableShip(GameTestHelper helper) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("sable") || !SableShipTest.supported()) {
+            helper.succeed();
+            return;
+        }
+        SableShipTest.run(helper);
     }
 }
