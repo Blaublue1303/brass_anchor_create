@@ -142,7 +142,7 @@ public final class ShowcaseClient {
                         screenshot(mc, "brassanchor-ponder-3.png");
                         mc.setScreen(null);
                         server.execute(() -> chartScene(server.getPlayerList().getPlayer(id)));
-                        mc.player.getInventory().selected = 2;
+                        mc.player.getInventory().selected = 8;
                     }
                     if (ticks == 780) {
                         screenshot(mc, "brassanchor-chart-block.png");
@@ -195,7 +195,8 @@ public final class ShowcaseClient {
                     ChunkPos.asLong(0, -1)});
             io.github.blaublue1303.brassanchor.loading.AnchorManager.get(level).requestUpdate(chart);
         }
-        lookAt(player, chart, 0.6, 1.0, 2.4);
+        player.getInventory().setItem(3, new ItemStack(ModContent.CHART_ANCHOR_ITEM.get()));
+        lookAt(player, chart, 0.5, 0.4, 2.0);
     }
 
     /**
