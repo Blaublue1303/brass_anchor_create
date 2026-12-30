@@ -2,7 +2,7 @@
 
 ## [0.6.1]
 
-**Beta.** Made with the help of AI (Claude by Anthropic).
+Made with the help of AI (Claude by Anthropic).
 
 **New chart menu in the Create style**
 - Wooden window with a paper map, the Chart Anchor in 3D beside it, and a brass bar for the chunk budget.
