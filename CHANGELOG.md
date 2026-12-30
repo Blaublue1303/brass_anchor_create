@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.1]
+
+Made with the help of AI (Claude by Anthropic).
+
+**New chart menu in the Create style**
+- Wooden window with a paper map, the Chart Anchor in 3D beside it, and a brass bar for the chunk budget.
+- Shift-drag picks or removes a whole area; buttons add the 3×3 around the anchor, undo, or clear.
+- Chunks pop in, the pointed chunk is highlighted, clicks tick like Create's scroll inputs, a full budget shakes the bar.
+- Tooltips say what each chunk and button does; an arrow shows where you are looking.
+
 ## [0.6.0]
 
 **Beta.** Made with the help of AI (Claude by Anthropic).
