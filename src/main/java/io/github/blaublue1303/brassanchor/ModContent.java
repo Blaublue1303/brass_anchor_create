@@ -3,6 +3,7 @@ package io.github.blaublue1303.brassanchor;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlock;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlockEntity;
+import io.github.blaublue1303.brassanchor.block.ChartAnchorBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -34,6 +35,13 @@ public final class ModContent {
     public static final DeferredItem<BlockItem> BRASS_ANCHOR_ITEM = ITEMS.register("brass_anchor",
             () -> new BlockItem(BRASS_ANCHOR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
 
+    /** Karten-Anker: Chunks einzeln auf einer Karte waehlen. */
+    public static final DeferredBlock<ChartAnchorBlock> CHART_ANCHOR = BLOCKS.register("chart_anchor",
+            () -> new ChartAnchorBlock(BlockBehaviour.Properties.ofFullCopy(BRASS_ANCHOR.get())));
+
+    public static final DeferredItem<BlockItem> CHART_ANCHOR_ITEM = ITEMS.register("chart_anchor",
+            () -> new BlockItem(CHART_ANCHOR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+
     /** Zwischenprodukt fuer das Rezept: Sperrrad, Klinke und Kette auf einem Praezisionsmechanismus. */
     public static final DeferredItem<Item> RATCHET_MECHANISM = ITEMS.register("ratchet_mechanism",
             () -> new Item(new Item.Properties()));
@@ -45,7 +53,7 @@ public final class ModContent {
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BrassAnchorBlockEntity>> BRASS_ANCHOR_BE =
             BLOCK_ENTITIES.register("brass_anchor",
-                    () -> BlockEntityType.Builder.of(BrassAnchorBlockEntity::new, BRASS_ANCHOR.get()).build(null));
+                    () -> BlockEntityType.Builder.of(BrassAnchorBlockEntity::new, BRASS_ANCHOR.get(), CHART_ANCHOR.get()).build(null));
 
     private ModContent() {}
 

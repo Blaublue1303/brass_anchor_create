@@ -20,6 +20,9 @@ public final class AnchorConfig {
     public static final ModConfigSpec.IntValue OFFLINE_GRACE_MINUTES;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> DISABLED_DIMENSIONS;
 
+    public static final ModConfigSpec.IntValue CHART_MAX_RADIUS;
+    public static final ModConfigSpec.IntValue CHART_MAX_CHUNKS;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         MAX_RADIUS = b.comment("Largest radius players can set, in chunks. 0 = only the anchor's own chunk, 2 = 5x5 chunks.", "DE: Groesster einstellbarer Radius in Chunks. 0 = nur der eigene Chunk, 2 = 5x5 Chunks.")
@@ -51,6 +54,11 @@ public final class AnchorConfig {
                         "DE: Dimensionen, in denen Anker nichts laden.")
                 .defineListAllowEmpty("disabledDimensions", java.util.List.<String>of(), () -> "minecraft:the_end",
                         o -> o instanceof String);
+        CHART_MAX_RADIUS = b.comment("Chart Anchor: how far from the anchor chunks can be picked on the map, in chunks. 4 = a 9x9 map.",
+                        "DE: Karten-Anker: wie weit vom Anker entfernt Chunks auf der Karte waehlbar sind. 4 = Karte mit 9x9 Chunks.")
+                .defineInRange("chartMaxRadius", 4, 1, 7);
+        CHART_MAX_CHUNKS = b.comment("Chart Anchor: most chunks one anchor can load.", "DE: Karten-Anker: hoechstens so viele Chunks pro Anker.")
+                .defineInRange("chartMaxChunks", 25, 1, 225);
         SPEC = b.build();
     }
 
@@ -98,6 +106,14 @@ public final class AnchorConfig {
 
     public static boolean isDisabled(net.minecraft.resources.ResourceLocation dimension) {
         return SPEC.isLoaded() && DISABLED_DIMENSIONS.get().contains(dimension.toString());
+    }
+
+    public static int chartMaxRadius() {
+        return SPEC.isLoaded() ? CHART_MAX_RADIUS.get() : CHART_MAX_RADIUS.getDefault();
+    }
+
+    public static int chartMaxChunks() {
+        return SPEC.isLoaded() ? CHART_MAX_CHUNKS.get() : CHART_MAX_CHUNKS.getDefault();
     }
 
     private AnchorConfig() {}

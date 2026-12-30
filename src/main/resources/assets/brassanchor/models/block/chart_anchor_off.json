@@ -1,0 +1,831 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "create:block/brass_casing",
+  "housing": "brassanchor:block/windlass_housing",
+  "front": "brassanchor:block/windlass_front",
+  "deck": "brassanchor:block/windlass_deck",
+  "bearing": "brassanchor:block/windlass_bearing",
+  "parts": "brassanchor:block/windlass_parts",
+  "chain": "minecraft:block/chain",
+  "chart": "brassanchor:block/chart_map"
+ },
+ "elements": [
+  {
+   "name": "housing",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    10,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#front",
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#housing",
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#housing",
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#housing",
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#deck",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#housing",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "name": "bearing",
+   "from": [
+    0.5,
+    10,
+    5
+   ],
+   "to": [
+    2.5,
+    15,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#bearing",
+     "uv": [
+      14,
+      4,
+      16,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#bearing",
+     "uv": [
+      5,
+      4.5,
+      11,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#bearing",
+     "uv": [
+      5,
+      4.5,
+      11,
+      9.5
+     ]
+    },
+    "up": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      5,
+      2,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      5,
+      2,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "name": "bearing_foot",
+   "from": [
+    0.0,
+    10,
+    4
+   ],
+   "to": [
+    3.0,
+    11,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      14,
+      2,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      14,
+      2,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#bearing",
+     "uv": [
+      4,
+      14,
+      12,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#bearing",
+     "uv": [
+      4,
+      14,
+      12,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "bearing",
+   "from": [
+    13.5,
+    10,
+    5
+   ],
+   "to": [
+    15.5,
+    15,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#bearing",
+     "uv": [
+      14,
+      4,
+      16,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#bearing",
+     "uv": [
+      5,
+      4.5,
+      11,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#bearing",
+     "uv": [
+      5,
+      4.5,
+      11,
+      9.5
+     ]
+    },
+    "up": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      5,
+      2,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      5,
+      2,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "name": "bearing_foot",
+   "from": [
+    13.0,
+    10,
+    4
+   ],
+   "to": [
+    16.0,
+    11,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      14,
+      2,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      14,
+      2,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#bearing",
+     "uv": [
+      4,
+      14,
+      12,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#bearing",
+     "uv": [
+      4,
+      14,
+      12,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#bearing",
+     "uv": [
+      0,
+      4,
+      2,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "pawl",
+   "from": [
+    11.5,
+    14.5,
+    9.5
+   ],
+   "to": [
+    13.5,
+    15.5,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      14,
+      2
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     12.5,
+     15,
+     12.5
+    ]
+   }
+  },
+  {
+   "name": "chain",
+   "from": [
+    6.5,
+    9.5,
+    3
+   ],
+   "to": [
+    9.5,
+    13.9,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chain",
+     "uv": [
+      0,
+      0,
+      3,
+      4.4
+     ]
+    },
+    "south": {
+     "texture": "#chain",
+     "uv": [
+      0,
+      0,
+      3,
+      4.4
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "x",
+    "origin": [
+     8,
+     10,
+     3
+    ]
+   }
+  },
+  {
+   "name": "chain",
+   "from": [
+    8,
+    9.5,
+    1.5
+   ],
+   "to": [
+    8,
+    13.9,
+    4.5
+   ],
+   "faces": {
+    "east": {
+     "texture": "#chain",
+     "uv": [
+      3,
+      0,
+      6,
+      4.4
+     ]
+    },
+    "west": {
+     "texture": "#chain",
+     "uv": [
+      3,
+      0,
+      6,
+      4.4
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "x",
+    "origin": [
+     8,
+     10,
+     3
+    ]
+   }
+  },
+  {
+   "name": "lever_base",
+   "from": [
+    12,
+    10,
+    1.5
+   ],
+   "to": [
+    15,
+    11,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "lever",
+   "from": [
+    13,
+    10.5,
+    2
+   ],
+   "to": [
+    14,
+    16,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#parts",
+     "uv": [
+      0,
+      0,
+      1,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      1,
+      0,
+      2,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      2,
+      0,
+      3,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      0,
+      0,
+      1,
+      6
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      1,
+      0,
+      2,
+      1
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      1,
+      0,
+      2,
+      1
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "x",
+    "origin": [
+     13.5,
+     10,
+     2.5
+    ]
+   }
+  },
+  {
+   "name": "lever_grip",
+   "from": [
+    12.5,
+    15,
+    1.5
+   ],
+   "to": [
+    14.5,
+    17,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      4,
+      0,
+      6,
+      2
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "x",
+    "origin": [
+     13.5,
+     10,
+     2.5
+    ]
+   }
+  },
+  {
+   "name": "chart_board",
+   "from": [
+    2,
+    10,
+    12.5
+   ],
+   "to": [
+    14,
+    18,
+    13.5
+   ],
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     10,
+     13
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#chart",
+     "uv": [
+      0,
+      0,
+      16,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      13,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      13,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      1
+     ]
+    },
+    "down": {
+     "texture": "#parts",
+     "uv": [
+      12,
+      0,
+      15,
+      1
+     ]
+    }
+   }
+  }
+ ]
+}

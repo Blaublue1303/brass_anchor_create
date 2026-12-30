@@ -9,6 +9,9 @@ import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
 import io.github.blaublue1303.brassanchor.BrassAnchor;
 import io.github.blaublue1303.brassanchor.ModContent;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlock;
+import io.github.blaublue1303.brassanchor.block.BrassAnchorBlockEntity;
+import io.github.blaublue1303.brassanchor.net.ChartNetwork;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
@@ -137,6 +140,19 @@ public final class ShowcaseClient {
                     }
                     if (ticks == 740) {
                         screenshot(mc, "brassanchor-ponder-3.png");
+                        mc.setScreen(null);
+                        server.execute(() -> chartScene(server.getPlayerList().getPlayer(id)));
+                        mc.player.getInventory().selected = 2;
+                    }
+                    if (ticks == 780) {
+                        screenshot(mc, "brassanchor-chart-block.png");
+                        server.execute(() -> {
+                            ServerPlayer player = server.getPlayerList().getPlayer(id);
+                            ChartNetwork.open(player, (BrassAnchorBlockEntity) player.serverLevel().getBlockEntity(chart));
+                        });
+                    }
+                    if (ticks == 830) {
+                        screenshot(mc, "brassanchor-chart-map.png");
                         finish(mc);
                     }
                 }
@@ -160,6 +176,27 @@ public final class ShowcaseClient {
     }
 
     private static BlockPos origin;
+    private static volatile BlockPos chart;
+
+    /** Ein Karten-Anker mit freier Form, dazu etwas Wasser und Sand, damit die Karte etwas zeigt. */
+    private static void chartScene(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        for (int dx = 14; dx <= 40; dx++) {
+            for (int dz = -40; dz <= -12; dz++) {
+                level.setBlock(origin.offset(dx, -1, dz), (dx < 18 ? Blocks.SAND : Blocks.WATER).defaultBlockState(), 2);
+            }
+        }
+        chart = origin.offset(0, 0, -6);
+        level.setBlock(chart, ModContent.CHART_ANCHOR.get().defaultBlockState()
+                .setValue(BrassAnchorBlock.FACING, Direction.SOUTH), 3);
+        if (level.getBlockEntity(chart) instanceof BrassAnchorBlockEntity anchor) {
+            anchor.setShape(new long[]{ChunkPos.asLong(1, 0), ChunkPos.asLong(2, 0), ChunkPos.asLong(2, -1),
+                    ChunkPos.asLong(2, -2), ChunkPos.asLong(3, -2), ChunkPos.asLong(-1, 0), ChunkPos.asLong(-1, 1),
+                    ChunkPos.asLong(0, -1)});
+            io.github.blaublue1303.brassanchor.loading.AnchorManager.get(level).requestUpdate(chart);
+        }
+        lookAt(player, chart, 0.6, 1.0, 2.4);
+    }
 
     /**
      * North of the player: a standing anchor on a polished andesite floor, and a second anchor glued onto a brass

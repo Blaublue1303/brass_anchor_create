@@ -6,6 +6,8 @@ import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import io.github.blaublue1303.brassanchor.AnchorConfig;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlock;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlockEntity;
+import io.github.blaublue1303.brassanchor.block.ChartAnchorBlock;
+import io.github.blaublue1303.brassanchor.loading.AnchorShape;
 import io.github.blaublue1303.brassanchor.loading.AnchorManager;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
@@ -70,7 +72,7 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
                 return;
             }
             s.idleTicks = 0;
-            if (manager.updateMoving(level, s.owner, chunk, radius(context), false, placer(context))) {
+            if (manager.updateMoving(level, s.owner, chunk, offsets(context), false, placer(context))) {
                 s.chunk = chunk;
                 manager.setMovingName(s.owner, name(context));
             } else {
@@ -101,6 +103,16 @@ public class AnchorMovementBehaviour implements MovementBehaviour {
             AnchorManager.get(level).removeMoving(level, owner);
         }
         context.temporaryData = null;
+    }
+
+    /** Karten-Anker: die gewaehlte Form (wandert mit, dreht sich aber nicht) plus die Nachbarchunks. */
+    private static long[] offsets(MovementContext context) {
+        if (!(context.state.getBlock() instanceof ChartAnchorBlock)) {
+            return AnchorShape.square(radius(context));
+        }
+        long[] shape = context.blockEntityData != null ? context.blockEntityData.getLongArray(BrassAnchorBlockEntity.SHAPE_KEY)
+                : new long[0];
+        return AnchorShape.withNeighbours(AnchorShape.clampChart(shape));
     }
 
     private static int radius(MovementContext context) {

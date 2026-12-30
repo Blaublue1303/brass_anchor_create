@@ -7,6 +7,7 @@ import io.github.blaublue1303.brassanchor.compat.create.CreateCompat;
 import io.github.blaublue1303.brassanchor.compat.sable.SableCompat;
 import io.github.blaublue1303.brassanchor.loading.AnchorManager;
 import io.github.blaublue1303.brassanchor.loading.AnchorTickets;
+import io.github.blaublue1303.brassanchor.net.ChartNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -42,6 +43,7 @@ public final class BrassAnchor {
     public BrassAnchor(IEventBus modBus, ModContainer container) {
         ModContent.register(modBus);
         modBus.addListener(AnchorTickets::register);
+        modBus.addListener(ChartNetwork::register);
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::addCreativeTabItems);
         container.registerConfig(ModConfig.Type.SERVER, AnchorConfig.SPEC);
@@ -93,6 +95,7 @@ public final class BrassAnchor {
         if (CreativeModeTabs.FUNCTIONAL_BLOCKS.equals(event.getTabKey())
                 || AllCreativeModeTabs.BASE_CREATIVE_TAB.getKey().equals(event.getTabKey())) {
             event.accept(ModContent.BRASS_ANCHOR_ITEM.get());
+            event.accept(ModContent.CHART_ANCHOR_ITEM.get());
         }
         if (AllCreativeModeTabs.BASE_CREATIVE_TAB.getKey().equals(event.getTabKey())
                 || CreativeModeTabs.INGREDIENTS.equals(event.getTabKey())) {

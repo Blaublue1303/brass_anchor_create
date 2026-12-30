@@ -4,6 +4,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import io.github.blaublue1303.brassanchor.AnchorConfig;
 import io.github.blaublue1303.brassanchor.ModContent;
 import io.github.blaublue1303.brassanchor.loading.AnchorManager;
+import io.github.blaublue1303.brassanchor.loading.AnchorShape;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -33,7 +34,11 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
 
     public static final String NAME_KEY = "CustomName";
 
+    public static final String SHAPE_KEY = "Shape";
+
     private int radius = -1;
+    /** Gewaehlte Chunks eines Karten-Ankers, siehe {@link AnchorShape}. */
+    private long[] shape = {AnchorShape.CENTER};
     /** Spieler, der den Anker platziert hat (fuer das Limit pro Spieler und /brassanchor list). */
     @org.jetbrains.annotations.Nullable
     private java.util.UUID placer;
@@ -68,6 +73,30 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     public void setRadius(int radius) {
         this.radius = radius;
         changed();
+    }
+
+    /** Karten-Anker: die Chunks werden einzeln gewaehlt statt ueber einen Radius. */
+    public boolean isChart() {
+        return getBlockState().getBlock() instanceof ChartAnchorBlock;
+    }
+
+    /** Die geladenen Chunks relativ zum eigenen, in den Grenzen der Server-Config. */
+    public long[] offsets() {
+        return isChart() ? AnchorShape.clampChart(shape)
+                : AnchorShape.square(Math.min(getRadius(), AnchorConfig.maxRadius()));
+    }
+
+    public void setShape(long[] offsets) {
+        long[] next = AnchorShape.clampChart(offsets);
+        if (!java.util.Arrays.equals(shape, next)) {
+            shape = next;
+            changed();
+        }
+    }
+
+    /** Fuer Anzeige und Rahmen (auf dem Client zaehlt, was der Server geschickt hat). */
+    public long[] displayOffsets() {
+        return isChart() ? shape : AnchorShape.square(getRadius());
     }
 
     @org.jetbrains.annotations.Nullable
@@ -209,6 +238,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt(RADIUS_KEY, getRadius());
+        if (isChart()) {
+            tag.putLongArray(SHAPE_KEY, shape);
+        }
         if (placer != null) {
             tag.putUUID(PLACER_KEY, placer);
         }
@@ -226,6 +258,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (tag.contains(RADIUS_KEY)) {
             radius = tag.getInt(RADIUS_KEY);
         }
+        if (tag.contains(SHAPE_KEY)) {
+            shape = tag.getLongArray(SHAPE_KEY);
+        }
         limited = tag.getBoolean("Limited");
         if (tag.hasUUID(PLACER_KEY)) {
             placer = tag.getUUID(PLACER_KEY);
@@ -240,6 +275,9 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         CompoundTag tag = new CompoundTag();
         tag.putInt(RADIUS_KEY, getRadius());
         tag.putBoolean("Limited", limited);
+        if (isChart()) {
+            tag.putLongArray(SHAPE_KEY, offsets());
+        }
         tag.putInt("Pause", pause.ordinal());
         if (customName != null) {
             tag.putString(NAME_KEY, Component.Serializer.toJson(customName, registries));
@@ -294,6 +332,10 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         if (limited) {
             return Component.translatable("brassanchor.status.limited").withStyle(ChatFormatting.RED);
         }
+        if (isChart()) {
+            return Component.translatable("brassanchor.status.on_chart", displayOffsets().length)
+                    .withStyle(ChatFormatting.GREEN);
+        }
         return Component.translatable("brassanchor.status.on", sideLength(r), chunkCount(r))
                 .withStyle(ChatFormatting.GREEN);
     }
@@ -319,8 +361,10 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         tooltip.add(Component.literal("    ").append(customName == null ? Component.translatable("brassanchor.goggles.title")
                 : Component.empty().append(customName).append(":")));
         tooltip.add(Component.literal("    ").append(stateLine()));
-        tooltip.add(Component.literal("    ").append(Component.translatable("brassanchor.goggles.chunks",
-                sideLength(r), chunkCount(r)).withStyle(ChatFormatting.GRAY)));
+        tooltip.add(Component.literal("    ").append((isChart()
+                ? Component.translatable("brassanchor.goggles.chunks_chart", displayOffsets().length)
+                : Component.translatable("brassanchor.goggles.chunks", sideLength(r), chunkCount(r)))
+                .withStyle(ChatFormatting.GRAY)));
         if (placerName != null) {
             tooltip.add(Component.literal("    ").append(ownerLine()));
         }

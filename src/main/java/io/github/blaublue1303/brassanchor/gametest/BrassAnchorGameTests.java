@@ -8,6 +8,7 @@ import io.github.blaublue1303.brassanchor.ModContent;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlock;
 import io.github.blaublue1303.brassanchor.block.BrassAnchorBlockEntity;
 import io.github.blaublue1303.brassanchor.loading.AnchorManager;
+import io.github.blaublue1303.brassanchor.loading.AnchorShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -267,5 +268,51 @@ public final class BrassAnchorGameTests {
             return;
         }
         SableShipTest.run(helper);
+    }
+
+    /** Karten-Anker: genau die gewaehlte L-Form wird geladen, auch nach einer Pause, und beim Abbauen wieder frei. */
+    @GameTest(template = EMPTY, timeoutTicks = 260, batch = "chart_shape")
+    public static void chartAnchorLoadsExactlyItsShape(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 1, 1);
+        helper.setBlock(rel, ModContent.CHART_ANCHOR.get().defaultBlockState());
+        BlockPos abs = helper.absolutePos(rel);
+        BrassAnchorBlockEntity be = (BrassAnchorBlockEntity) helper.getLevel().getBlockEntity(abs);
+        long[] shape = {ChunkPos.asLong(1, 0), ChunkPos.asLong(2, 0), ChunkPos.asLong(0, 1), ChunkPos.asLong(40, 40)};
+        be.setShape(shape);
+        AnchorManager manager = AnchorManager.get(helper.getLevel());
+        manager.requestUpdate(abs);
+        ChunkPos c = new ChunkPos(abs);
+        it.unimi.dsi.fastutil.longs.LongOpenHashSet wanted = new it.unimi.dsi.fastutil.longs.LongOpenHashSet(new long[]{
+                c.toLong(), ChunkPos.asLong(c.x + 1, c.z), ChunkPos.asLong(c.x + 2, c.z), ChunkPos.asLong(c.x, c.z + 1)});
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(wanted.equals(manager.chunksAt(abs)), "exactly the chosen chunks: " + manager.chunksAt(abs));
+            AnchorConfig.DISABLED_DIMENSIONS.set(java.util.List.of(helper.getLevel().dimension().location().toString()));
+            AnchorManager.configChanged();
+            helper.runAfterDelay(3, () -> {
+                boolean paused = manager.knowsSleeping(abs);
+                AnchorConfig.DISABLED_DIMENSIONS.set(java.util.List.of());
+                AnchorManager.configChanged();
+                helper.assertTrue(paused, "chart anchor should pause");
+                helper.runAfterDelay(5, () -> {
+                    helper.assertTrue(wanted.equals(manager.chunksAt(abs)), "shape survives a pause: " + manager.chunksAt(abs));
+                    helper.setBlock(rel, Blocks.AIR);
+                    helper.runAfterDelay(3, () -> {
+                        helper.assertFalse(manager.knowsStatic(abs), "breaking it releases all chunks");
+                        helper.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    /** Die Auswahl wird auf die Grenzen gebracht: eigener Chunk immer, zu weit weg nie, hoechstens maxChunks. */
+    @GameTest(template = EMPTY, timeoutTicks = 20)
+    public static void chartShapeIsClamped(GameTestHelper helper) {
+        long[] far = {ChunkPos.asLong(5, 0), ChunkPos.asLong(1, 0), ChunkPos.asLong(1, 0), ChunkPos.asLong(3, 3)};
+        long[] result = AnchorShape.clamp(far, 4, 25);
+        helper.assertTrue(result.length == 3 && result[0] == AnchorShape.CENTER, "center, (1,0), (3,3): " + result.length);
+        helper.assertTrue(AnchorShape.clamp(AnchorShape.square(4), 4, 25).length == 25, "at most 25 chunks");
+        helper.assertTrue(AnchorShape.clamp(new long[0], 4, 25).length == 1, "own chunk is always loaded");
+        helper.succeed();
     }
 }

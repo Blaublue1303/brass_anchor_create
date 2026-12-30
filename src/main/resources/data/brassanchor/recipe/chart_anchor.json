@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "brassanchor:brass_anchor"
+    },
+    {
+      "item": "minecraft:map"
+    },
+    {
+      "item": "minecraft:compass"
+    }
+  ],
+  "result": {
+    "id": "brassanchor:chart_anchor",
+    "count": 1
+  }
+}
