@@ -2,7 +2,7 @@
 
 ## [0.6.0]
 
-Made with the help of AI (Claude by Anthropic).
+**Beta.** Made with the help of AI (Claude by Anthropic).
 
 **New block: Chart Anchor**
 - Right-click opens a map around the anchor. Click or drag to pick single chunks, in any shape. Closing the map saves.
