@@ -20,3 +20,5 @@ python3 items3d.py models                     # 3D-Item Sperrklinken-Mechanismus
 
 Die erzeugten Dateien danach nach `src/main/resources/assets/brassanchor/` kopieren
 (`brass_anchor_full.json` wird zu `models/item/brass_anchor.json`).
+
+`chart.py` baut Modell und Texturen des Karten-Ankers (Vermessungstisch) direkt nach `src/main/resources`.

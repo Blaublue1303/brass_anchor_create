@@ -21,6 +21,7 @@ public final class BrassAnchorClient {
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         event.register(BrassAnchorRenderer.DRUM);
+        event.register(BrassAnchorRenderer.SIGHT);
     }
 
     @SubscribeEvent

@@ -310,7 +310,7 @@ public class BrassAnchorBlockEntity extends BlockEntity implements IHaveGoggleIn
         float dt = lastDrumTime < 0 ? 0 : Math.max(0, Math.min(now - lastDrumTime, 20));
         lastDrumTime = now;
         if (isLoadingChunks()) {
-            drumAngle = (drumAngle - dt * DRUM_SPEED) % 360F;
+            drumAngle = (drumAngle - dt * DRUM_SPEED) % 720F;
         }
         return drumAngle;
     }

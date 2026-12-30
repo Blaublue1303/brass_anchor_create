@@ -23,8 +23,14 @@ public class BrassAnchorRenderer implements BlockEntityRenderer<BrassAnchorBlock
     public static final ModelResourceLocation DRUM =
             ModelResourceLocation.standalone(BrassAnchor.id("block/brass_anchor_drum"));
 
+    /** Fernrohr des Karten-Ankers. */
+    public static final ModelResourceLocation SIGHT =
+            ModelResourceLocation.standalone(BrassAnchor.id("block/chart_anchor_sight"));
+
     /** Hoehe der Wellenachse im Modell (12 von 16 Pixeln). */
     private static final float AXIS_Y = 12F / 16F;
+
+    private static final float SIGHT_Z = 15F / 16F;
 
     public BrassAnchorRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -35,7 +41,8 @@ public class BrassAnchorRenderer implements BlockEntityRenderer<BrassAnchorBlock
         if (!state.hasProperty(BrassAnchorBlock.FACING)) {
             return;
         }
-        BakedModel model = Minecraft.getInstance().getModelManager().getModel(DRUM);
+        boolean chart = anchor.isChart();
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(chart ? SIGHT : DRUM);
         Direction facing = state.getValue(BrassAnchorBlock.FACING);
 
         poseStack.pushPose();
@@ -43,10 +50,17 @@ public class BrassAnchorRenderer implements BlockEntityRenderer<BrassAnchorBlock
         poseStack.translate(0.5, 0.5, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(-(facing.toYRot() + 180F)));
         poseStack.translate(-0.5, -0.5, -0.5);
-        // um die Wellenachse (X im Modell) drehen
-        poseStack.translate(0.5, AXIS_Y, 0.5);
-        poseStack.mulPose(Axis.XP.rotationDegrees(anchor.drumAngle(partialTick)));
-        poseStack.translate(-0.5, -AXIS_Y, -0.5);
+        if (chart) {
+            // Fernrohr: langsam um die senkrechte Achse der Saeule
+            poseStack.translate(0.5, 0, SIGHT_Z);
+            poseStack.mulPose(Axis.YP.rotationDegrees(anchor.drumAngle(partialTick) / 2));
+            poseStack.translate(-0.5, 0, -SIGHT_Z);
+        } else {
+            // um die Wellenachse (X im Modell) drehen
+            poseStack.translate(0.5, AXIS_Y, 0.5);
+            poseStack.mulPose(Axis.XP.rotationDegrees(anchor.drumAngle(partialTick)));
+            poseStack.translate(-0.5, -AXIS_Y, -0.5);
+        }
 
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(poseStack.last(),
                 buffers.getBuffer(RenderType.cutout()), state, model, 1F, 1F, 1F, light, overlay);
