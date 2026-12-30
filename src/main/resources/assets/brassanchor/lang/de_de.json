@@ -42,5 +42,14 @@
   "brassanchor.goggles.chunks_chart": "Chunks: %1$s",
   "brassanchor.chart.count": "%1$s / %2$s Chunks",
   "brassanchor.chart.clear": "Nur den Chunk des Ankers behalten",
-  "brassanchor.chart.chunk": "Chunk %1$s, %2$s"
+  "brassanchor.chart.chunk": "Chunk %1$s, %2$s",
+  "brassanchor.chart.square": "3×3 um den Anker dazunehmen",
+  "brassanchor.chart.revert": "Alle Änderungen verwerfen",
+  "brassanchor.chart.done": "Speichern und schließen",
+  "brassanchor.chart.state_anchor": "Hier steht der Anker, immer geladen",
+  "brassanchor.chart.state_on": "Wird geladen gehalten",
+  "brassanchor.chart.state_off": "Wird von diesem Anker nicht geladen",
+  "brassanchor.chart.unseen": "Zu weit weg zum Zeichnen, trotzdem wählbar",
+  "brassanchor.chart.controls_paint": "Klicken oder ziehen: dazu · Rechts ziehen: weg",
+  "brassanchor.chart.controls_area": "Umschalt halten und ziehen für eine ganze Fläche"
 }

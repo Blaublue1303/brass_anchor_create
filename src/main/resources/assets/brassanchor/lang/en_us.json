@@ -42,5 +42,14 @@
   "brassanchor.goggles.chunks_chart": "Chunks: %1$s",
   "brassanchor.chart.count": "%1$s / %2$s chunks",
   "brassanchor.chart.clear": "Keep only the anchor's chunk",
-  "brassanchor.chart.chunk": "Chunk %1$s, %2$s"
+  "brassanchor.chart.chunk": "Chunk %1$s, %2$s",
+  "brassanchor.chart.square": "Add the 3×3 around the anchor",
+  "brassanchor.chart.revert": "Undo all changes",
+  "brassanchor.chart.done": "Save and close",
+  "brassanchor.chart.state_anchor": "The anchor is here, always loaded",
+  "brassanchor.chart.state_on": "Will be kept loaded",
+  "brassanchor.chart.state_off": "Not loaded by this anchor",
+  "brassanchor.chart.unseen": "Too far away to draw, you can still pick it",
+  "brassanchor.chart.controls_paint": "Click or drag to add · right-drag to remove",
+  "brassanchor.chart.controls_area": "Hold Shift and drag for a whole area"
 }
