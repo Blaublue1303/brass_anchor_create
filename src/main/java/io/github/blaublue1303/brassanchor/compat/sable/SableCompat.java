@@ -45,7 +45,7 @@ public final class SableCompat {
     private static final class ShipAnchor {
         UUID subLevelId;
         UUID owner;
-        int radius;
+        long[] offsets;
     }
 
     /**
@@ -85,9 +85,23 @@ public final class SableCompat {
         }
     }
 
-    public static void register(ServerLevel level, AnchorManager manager, BlockPos pos, int radius) {
+    /** Der Chunk in der Welt, in dem der Block gerade ist (auf einem Schiff dessen Position). */
+    public static long worldChunk(ServerLevel level, BlockPos pos) {
         try {
-            doRegister(level, manager, pos, radius);
+            if (Sable.HELPER.getContaining(level, pos) instanceof ServerSubLevel ship) {
+                var position = ship.logicalPose().position();
+                return ChunkPos.asLong(SectionPos.blockToSectionCoord(Mth.floor(position.x())),
+                        SectionPos.blockToSectionCoord(Mth.floor(position.z())));
+            }
+        } catch (LinkageError e) {
+            fail(e);
+        }
+        return new ChunkPos(pos).toLong();
+    }
+
+    public static void register(ServerLevel level, AnchorManager manager, BlockPos pos, long[] offsets) {
+        try {
+            doRegister(level, manager, pos, offsets);
         } catch (LinkageError e) {
             fail(e);
         }
@@ -135,7 +149,7 @@ public final class SableCompat {
         }
     }
 
-    private static void doRegister(ServerLevel level, AnchorManager manager, BlockPos pos, int radius) {
+    private static void doRegister(ServerLevel level, AnchorManager manager, BlockPos pos, long[] offsets) {
         if (!(Sable.HELPER.getContaining(level, pos) instanceof ServerSubLevel ship)) {
             return;
         }
@@ -154,7 +168,7 @@ public final class SableCompat {
             anchor.owner = ownerId(ship.getUniqueId(), pos);
             manager.sableAnchors.put(pos.immutable(), anchor);
         }
-        anchor.radius = radius;
+        anchor.offsets = offsets;
         if (tickets) {
             SableTickets.add(container, ship, pos.immutable());
         }
@@ -204,7 +218,7 @@ public final class SableCompat {
         var position = ship.logicalPose().position();
         long chunk = ChunkPos.asLong(SectionPos.blockToSectionCoord(Mth.floor(position.x())),
                 SectionPos.blockToSectionCoord(Mth.floor(position.z())));
-        manager.updateMoving(level, anchor.owner, chunk, anchor.radius, true, null);
+        manager.updateMoving(level, anchor.owner, chunk, anchor.offsets, true, null);
     }
 
     private static UUID ownerId(UUID shipId, BlockPos pos) {

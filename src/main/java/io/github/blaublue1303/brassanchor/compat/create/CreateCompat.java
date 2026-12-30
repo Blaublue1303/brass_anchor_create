@@ -8,5 +8,6 @@ public final class CreateCompat {
 
     public static void init() {
         MovementBehaviour.REGISTRY.register(ModContent.BRASS_ANCHOR.get(), new AnchorMovementBehaviour());
+        MovementBehaviour.REGISTRY.register(ModContent.CHART_ANCHOR.get(), new AnchorMovementBehaviour());
     }
 }

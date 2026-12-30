@@ -75,12 +75,12 @@ public final class AnchorManager extends SavedData {
     /** Namen benannter stehender und Schiffs-Anker, fuer {@code /brassanchor list}. */
     private final Map<BlockPos, String> names = new HashMap<>();
 
-    private record Sleeper(@Nullable UUID placer, int radius) {}
+    private record Sleeper(@Nullable UUID placer, long[] offsets, boolean chart) {}
 
     private static final class Moving {
         final LongOpenHashSet chunks = new LongOpenHashSet();
         long center = Long.MIN_VALUE;
-        int radius = -1;
+        long[] offsets;
         long lastSeen = -1;
         /** Gehoert zu einem Anker auf einem Sable-Schiff (zaehlt dort, nicht als Contraption). */
         boolean ship;
@@ -90,7 +90,7 @@ public final class AnchorManager extends SavedData {
     }
 
     /** Ein bewegter Anker fuer {@code /brassanchor list}. */
-    public record MovingInfo(int chunkX, int chunkZ, int radius, @Nullable UUID placer, @Nullable String name) {}
+    public record MovingInfo(int chunkX, int chunkZ, @Nullable UUID placer, @Nullable String name) {}
 
     public static AnchorManager get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
@@ -175,7 +175,7 @@ public final class AnchorManager extends SavedData {
                 anchor.setPause(Pause.NONE);
                 continue;
             }
-            int radius = Math.min(anchor.getRadius(), AnchorConfig.maxRadius());
+            long[] offsets = anchor.offsets();
             UUID placer = anchor.getPlacer();
             String name = anchor.getCustomName() == null ? null : anchor.getCustomName().getString();
             if (name == null ? names.remove(pos) != null : !name.equals(names.put(pos, name))) {
@@ -199,7 +199,7 @@ public final class AnchorManager extends SavedData {
                 boolean ok = isKnown(pos) || hasCapacity(placer);
                 if (ok) {
                     rememberPlacer(pos, placer);
-                    SableCompat.register(level, this, pos, radius);
+                    SableCompat.register(level, this, pos, offsets);
                 }
                 markLimited(level, anchor, pos, !ok);
                 continue;
@@ -208,7 +208,7 @@ public final class AnchorManager extends SavedData {
             Pause pause = isDimensionDisabled(level) ? Pause.DIMENSION_DISABLED
                     : isOwnerAway(level, placer) ? Pause.OWNER_OFFLINE : Pause.NONE;
             if (pause != Pause.NONE) {
-                sleep(level, pos, placer, radius);
+                sleep(level, pos, placer, offsets, anchor.isChart());
                 limited.remove(pos);
                 anchor.setLimited(false);
                 anchor.setPause(pause);
@@ -223,7 +223,7 @@ public final class AnchorManager extends SavedData {
             if (ok) {
                 rememberPlacer(pos, placer);
                 ChunkPos c = new ChunkPos(pos);
-                setStatic(level, pos, square(c.x, c.z, radius));
+                setStatic(level, pos, AnchorShape.at(c.x, c.z, offsets));
             }
             markLimited(level, anchor, pos, !ok);
         }
@@ -289,11 +289,11 @@ public final class AnchorManager extends SavedData {
         return time - since >= AnchorConfig.offlineGraceMinutes() * 60L * 20L;
     }
 
-    private void sleep(ServerLevel level, BlockPos pos, @Nullable UUID placer, int radius) {
+    private void sleep(ServerLevel level, BlockPos pos, @Nullable UUID placer, long[] offsets, boolean chart) {
         boolean freed = statics.containsKey(pos);
         removeStatic(level, pos);
         placers.remove(pos);
-        sleeping.put(pos.immutable(), new Sleeper(placer, radius));
+        sleeping.put(pos.immutable(), new Sleeper(placer, offsets, chart));
         setDirty();
         if (freed) {
             wakeLimited();
@@ -310,8 +310,12 @@ public final class AnchorManager extends SavedData {
         for (BlockPos pos : statics.keySet().toArray(new BlockPos[0])) {
             UUID placer = placers.get(pos);
             if (disabled || isOwnerAway(level, placer)) {
-                int side = (int) Math.round(Math.sqrt(statics.get(pos).size()));
-                sleep(level, pos, placer, (side - 1) / 2);
+                ChunkPos c = new ChunkPos(pos);
+                long[] offsets = AnchorShape.relative(statics.get(pos), c.x, c.z);
+                // Ein Quadrat ist fuer beide Ankerarten richtig; "chart" bestimmt nur die Grenzen beim Aufwachen
+                boolean chart = level.isLoaded(pos) && level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity be
+                        ? be.isChart() : !isSquare(offsets);
+                sleep(level, pos, placer, offsets, chart);
                 if (level.isLoaded(pos)) {
                     pending.add(pos);
                 }
@@ -334,11 +338,33 @@ public final class AnchorManager extends SavedData {
             sleeping.remove(pos);
             rememberPlacer(pos, sleeper.placer());
             ChunkPos c = new ChunkPos(pos);
-            setStatic(level, pos, square(c.x, c.z, Math.min(sleeper.radius(), AnchorConfig.maxRadius())));
+            long[] offsets = sleeper.chart() ? AnchorShape.clampChart(sleeper.offsets())
+                    : AnchorShape.clamp(sleeper.offsets(), AnchorConfig.maxRadius(), sleeper.offsets().length);
+            setStatic(level, pos, AnchorShape.at(c.x, c.z, offsets));
             setDirty();
             // Ist der Chunk geladen, werden Zustand und Anzeige sofort nachgezogen, sonst beim Laden.
             pending.add(pos);
         }
+    }
+
+    private static boolean isSquare(long[] offsets) {
+        int side = (int) Math.round(Math.sqrt(offsets.length));
+        if (side * side != offsets.length || side % 2 == 0) {
+            return false;
+        }
+        int r = side / 2;
+        for (long o : offsets) {
+            if (Math.abs(ChunkPos.getX(o)) > r || Math.abs(ChunkPos.getZ(o)) > r) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Die Chunks eines stehenden Ankers (leer, wenn er nichts laedt). */
+    public LongOpenHashSet chunksAt(BlockPos pos) {
+        LongOpenHashSet chunks = statics.get(pos);
+        return chunks == null ? new LongOpenHashSet() : new LongOpenHashSet(chunks);
     }
 
     public boolean knowsSleeping(BlockPos pos) {
@@ -451,6 +477,11 @@ public final class AnchorManager extends SavedData {
      * @return false, wenn ein neuer Contraption-Anker wegen eines Limits nicht laden darf
      */
     public boolean updateMoving(ServerLevel level, UUID owner, long center, int radius, boolean ship, @Nullable UUID placer) {
+        return updateMoving(level, owner, center, AnchorShape.square(radius), ship, placer);
+    }
+
+    /** Wie oben, mit beliebiger Form (siehe {@link AnchorShape}). */
+    public boolean updateMoving(ServerLevel level, UUID owner, long center, long[] offsets, boolean ship, @Nullable UUID placer) {
         if (isDimensionDisabled(level) || !ship && isOwnerAway(level, placer)) {
             removeMoving(level, owner);
             return false;
@@ -469,12 +500,12 @@ public final class AnchorManager extends SavedData {
         if (placer != null) {
             m.placer = placer;
         }
-        if (m.center == center && m.radius == radius) {
+        if (m.center == center && java.util.Arrays.equals(m.offsets, offsets)) {
             return true;
         }
         m.center = center;
-        m.radius = radius;
-        LongOpenHashSet wanted = square(ChunkPos.getX(center), ChunkPos.getZ(center), radius);
+        m.offsets = offsets;
+        LongOpenHashSet wanted = AnchorShape.at(ChunkPos.getX(center), ChunkPos.getZ(center), offsets);
         if (applyDiff(m.chunks, wanted, chunk -> AnchorTickets.force(level, owner, chunk, true),
                 chunk -> AnchorTickets.force(level, owner, chunk, false))) {
             setDirty();
@@ -550,16 +581,6 @@ public final class AnchorManager extends SavedData {
 
     // ------------------------------------------------------------------ Hilfen
 
-    public static LongOpenHashSet square(int cx, int cz, int radius) {
-        LongOpenHashSet set = new LongOpenHashSet((2 * radius + 1) * (2 * radius + 1));
-        for (int x = cx - radius; x <= cx + radius; x++) {
-            for (int z = cz - radius; z <= cz + radius; z++) {
-                set.add(ChunkPos.asLong(x, z));
-            }
-        }
-        return set;
-    }
-
     @FunctionalInterface
     private interface ChunkAction {
         void apply(long chunk);
@@ -634,7 +655,7 @@ public final class AnchorManager extends SavedData {
         java.util.List<MovingInfo> list = new java.util.ArrayList<>();
         for (Moving m : moving.values()) {
             if (!m.ship && m.center != Long.MIN_VALUE) {
-                list.add(new MovingInfo(ChunkPos.getX(m.center), ChunkPos.getZ(m.center), m.radius, m.placer, m.name));
+                list.add(new MovingInfo(ChunkPos.getX(m.center), ChunkPos.getZ(m.center), m.placer, m.name));
             }
         }
         return list;
@@ -657,8 +678,10 @@ public final class AnchorManager extends SavedData {
         }
         for (Tag t : tag.getList("Sleeping", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
+            // Bis 0.5.0 stand hier nur der Radius
+            long[] offsets = c.contains("Offsets") ? c.getLongArray("Offsets") : AnchorShape.square(c.getInt("Radius"));
             m.sleeping.put(BlockPos.of(c.getLong("Pos")),
-                    new Sleeper(c.hasUUID("Placer") ? c.getUUID("Placer") : null, c.getInt("Radius")));
+                    new Sleeper(c.hasUUID("Placer") ? c.getUUID("Placer") : null, offsets, c.getBoolean("Chart")));
         }
         for (Tag t : tag.getList("Names", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
@@ -708,7 +731,8 @@ public final class AnchorManager extends SavedData {
             if (sleeper.placer() != null) {
                 c.putUUID("Placer", sleeper.placer());
             }
-            c.putInt("Radius", sleeper.radius());
+            c.putLongArray("Offsets", sleeper.offsets());
+            c.putBoolean("Chart", sleeper.chart());
             sleepers.add(c);
         });
         tag.put("Sleeping", sleepers);

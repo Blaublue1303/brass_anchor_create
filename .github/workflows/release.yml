@@ -28,6 +28,8 @@ jobs:
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
+          type=$(grep -E '^release_type=' gradle.properties | cut -d= -f2 | tr -d '\r ')
+          echo "prerelease=$([ "$type" = beta ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
@@ -53,6 +55,7 @@ jobs:
         if: steps.v.outputs.new == 'true'
         with:
           tag_name: ${{ steps.v.outputs.tag }}
+          prerelease: ${{ steps.v.outputs.prerelease }}
           target_commitish: ${{ github.sha }}
           name: ${{ steps.v.outputs.tag }}
           files: build/libs/*.jar

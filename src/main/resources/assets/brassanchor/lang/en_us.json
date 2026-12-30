@@ -34,5 +34,13 @@
   "brassanchor.message.not_owner": "This Brass Anchor belongs to %1$s",
   "brassanchor.command.paused": "Paused",
   "brassanchor.status.dimension_disabled": "Paused: anchors are disabled in this dimension",
-  "brassanchor.command.limit": "%1$s of %2$s anchors used in this dimension"
+  "brassanchor.command.limit": "%1$s of %2$s anchors used in this dimension",
+  "block.brassanchor.chart_anchor": "Chart Anchor",
+  "brassanchor.tooltip.chart.1": "Loads exactly the chunks you pick on its map, in any shape.",
+  "brassanchor.tooltip.chart.2": "Right-click: map · Sneak: status · Redstone: off.",
+  "brassanchor.status.on_chart": "Active: loading %1$s chunks",
+  "brassanchor.goggles.chunks_chart": "Chunks: %1$s",
+  "brassanchor.chart.count": "%1$s / %2$s chunks",
+  "brassanchor.chart.clear": "Keep only the anchor's chunk",
+  "brassanchor.chart.chunk": "Chunk %1$s, %2$s"
 }

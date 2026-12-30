@@ -24,6 +24,10 @@
 - **Admin tools.** `/brassanchor list` shows every anchor (standing, on ships, on contraptions) with its owner; click the coordinates to teleport. Server config for maximum radius, a per-dimension limit that counts all anchors, and an optional per-player limit.
 - **Ponder scene.** Hold W over the anchor to see how it works, like any Create block.
 
+## Chart Anchor
+
+A second block for areas that are not a rectangle. Right-click opens a map around the anchor: click or drag to pick single chunks, closing the map saves. Shapeless recipe: Brass Anchor, Empty Map, Compass. Server configs `chartMaxRadius` (4) and `chartMaxChunks` (25).
+
 ## Why it is light on performance
 
 - A placed anchor **never ticks**. It registers NeoForge chunk tickets once when placed or changed and removes them when broken.

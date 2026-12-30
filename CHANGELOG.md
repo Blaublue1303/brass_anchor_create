@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0]
+
+**Beta.** Made with the help of AI (Claude by Anthropic).
+
+**New block: Chart Anchor**
+- Right-click opens a map around the anchor. Click or drag to pick single chunks, in any shape. Closing the map saves.
+- Craft it from a Brass Anchor, an Empty Map and a Compass.
+- Its own look: a surveyor's table with a tilted map and a spyglass that turns while it loads.
+- With Goggles or a Wrench, the outline follows the chosen shape.
+- On contraptions and trains the shape moves along (it does not rotate) and the 3×3 around the anchor is always included. Breaking the block forgets the shape.
+- Server configs `chartMaxRadius` (default 4, a 9×9 map) and `chartMaxChunks` (default 25).
+
 ## [0.5.0]
 
 Made with the help of AI (Claude by Anthropic).

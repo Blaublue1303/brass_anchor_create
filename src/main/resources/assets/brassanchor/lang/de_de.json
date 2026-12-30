@@ -34,5 +34,13 @@
   "brassanchor.message.not_owner": "Dieser Messing-Anker gehört %1$s",
   "brassanchor.command.paused": "Pausiert",
   "brassanchor.status.dimension_disabled": "Pausiert: Anker sind in dieser Dimension gesperrt",
-  "brassanchor.command.limit": "%1$s von %2$s Ankern in dieser Dimension belegt"
+  "brassanchor.command.limit": "%1$s von %2$s Ankern in dieser Dimension belegt",
+  "block.brassanchor.chart_anchor": "Karten-Anker",
+  "brassanchor.tooltip.chart.1": "Lädt genau die Chunks, die du auf seiner Karte wählst, in jeder Form.",
+  "brassanchor.tooltip.chart.2": "Rechtsklick: Karte · Schleichen: Status · Redstone: aus.",
+  "brassanchor.status.on_chart": "Aktiv: %1$s Chunks werden geladen",
+  "brassanchor.goggles.chunks_chart": "Chunks: %1$s",
+  "brassanchor.chart.count": "%1$s / %2$s Chunks",
+  "brassanchor.chart.clear": "Nur den Chunk des Ankers behalten",
+  "brassanchor.chart.chunk": "Chunk %1$s, %2$s"
 }

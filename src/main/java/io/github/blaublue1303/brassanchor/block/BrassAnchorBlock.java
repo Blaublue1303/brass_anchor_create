@@ -145,7 +145,7 @@ public class BrassAnchorBlock extends BaseEntityBlock implements IWrenchable {
         return InteractionResult.SUCCESS;
     }
 
-    private static void denied(Player player, BrassAnchorBlockEntity anchor) {
+    static void denied(Player player, BrassAnchorBlockEntity anchor) {
         player.displayClientMessage(Component.translatable("brassanchor.message.not_owner",
                 anchor.getPlacerName() == null ? "?" : anchor.getPlacerName()).withStyle(ChatFormatting.RED), true);
     }
@@ -172,7 +172,7 @@ public class BrassAnchorBlock extends BaseEntityBlock implements IWrenchable {
         return true;
     }
 
-    /** Komparator: 0, wenn der Anker nichts laedt, sonst Radius + 1. */
+    /** Komparator: 0, wenn der Anker nichts laedt, sonst Radius + 1 (Karten-Anker: Zahl der Chunks, hoechstens 15). */
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
@@ -181,7 +181,7 @@ public class BrassAnchorBlock extends BaseEntityBlock implements IWrenchable {
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof BrassAnchorBlockEntity anchor && anchor.isLoadingChunks()
-                ? Math.min(15, anchor.getRadius() + 1) : 0;
+                ? Math.min(15, anchor.isChart() ? anchor.displayOffsets().length : anchor.getRadius() + 1) : 0;
     }
 
     @Override

@@ -24,6 +24,15 @@ Ein sparsamer Chunk-Loader für **Minecraft 1.21.1, NeoForge, Create 6.0.x** (ab
 
 **Sable-Versionen:** Im CI startet ein Server mit Sable 1.0.6 (Create 6.0.9), 1.2.2, 2.0.0 und 2.0.7 (Create 6.0.10). Sable 1.0.x selbst startet nicht mit Create 6.0.10, und Sable 2.0.x verlangt NeoForge 21.1.228 oder neuer.
 
+## Karten-Anker
+
+Ein zweiter Block für Bereiche, die kein Rechteck sind. Rechtsklick öffnet eine Karte um den Anker: Chunks anklicken oder mit gedrückter Maustaste ziehen, Schließen speichert. Rezept (formlos): Messing-Anker, leere Karte, Kompass.
+
+- Die Karte zeichnet der Client aus den Chunks, die er gerade sieht. Alles andere bleibt leeres Papier, ist aber wählbar.
+- Auf Contraptions und Zügen wandert die Form mit (sie dreht sich nicht), dazu immer 3×3 um den Anker.
+- Beim Abbauen geht die Auswahl verloren.
+- Server-Config: `chartMaxRadius` (Standard 4, Karte mit 9×9) und `chartMaxChunks` (Standard 25).
+
 ## Warum er sparsam ist
 
 - Ein stehender Anker hat **keinen Tick**. Er setzt beim Platzieren einmal NeoForge-Tickets (`TicketController`) und entfernt sie beim Abbauen.
